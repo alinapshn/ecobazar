@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, model_validator
+from pydantic import BaseModel, Field, model_validator, ConfigDict
 
 
 class ProductCreate(BaseModel):
@@ -24,3 +24,15 @@ class ProductUpdate(BaseModel):
     discount_price_cents: int | None = Field(gt=0, default=None)
     stock: int | None = Field(ge=0, default=None)
     image: str | None = Field(min_length=1, default=None)
+
+class ProductRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    description: str | None
+    category_id: int
+    price_cents: int
+    discount_price_cents: int | None
+    stock: int
+    image: str
