@@ -15,3 +15,12 @@ class ProductCreate(BaseModel):
         if self.discount_price_cents is not None and self.discount_price_cents >= self.price_cents:
             raise ValueError("discount_price_cents must be less than price_cents")
         return self
+
+class ProductUpdate(BaseModel):
+    name: str | None = Field(min_length=1, max_length=100, default=None)
+    description: str | None = None
+    category_id: int | None = Field(gt=0, default=None)
+    price_cents: int | None = Field(gt=0, default=None)
+    discount_price_cents: int | None = Field(gt=0, default=None)
+    stock: int | None = Field(ge=0, default=None)
+    image: str | None = Field(min_length=1, default=None)
