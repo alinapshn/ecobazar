@@ -112,3 +112,11 @@ def update_product(db: SessionDep, payload: ProductUpdate, product_id: int):
     db.commit()
     db.refresh(product)
     return product
+
+@router.delete("/{product_id}", status_code=204)
+def delete_product(db: SessionDep, product_id: int):
+    product = db.query(ProductDB).filter(ProductDB.id == product_id).first()
+    if product is None:
+        raise HTTPException(status_code=404, detail="product not found")
+    db.delete(product)
+    db.commit()
