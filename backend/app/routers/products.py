@@ -1,10 +1,17 @@
 from fastapi import APIRouter, HTTPException
+from sqlalchemy.orm import Session
 
 from app.database import SessionDep
 from app.models import ProductDB, CategoryDB
 from app.schemas import ProductRead, ProductCreate, ProductUpdate
 
 router = APIRouter(prefix="/products", tags=["products"])
+
+def get_product_by_id(db: Session, product_id: int):
+    product = db.query(ProductDB).filter(ProductDB.id == product_id).first()
+    if product is None:
+        raise HTTPException(status_code=404, detail="product not found")
+    return product
 
 @router.get("", response_model=list[ProductRead])
 def get_products(db: SessionDep):
@@ -13,9 +20,7 @@ def get_products(db: SessionDep):
 
 @router.get("/{product_id}", response_model=ProductRead)
 def get_product(product_id: int, db: SessionDep):
-    product = db.query(ProductDB).filter(ProductDB.id == product_id).first()
-    if product is None:
-        raise HTTPException(status_code=404, detail="product not found")
+    product = get_product_by_id(db, product_id)
     return product
 
 @router.post("", status_code=201, response_model=ProductRead)
@@ -60,10 +65,7 @@ def create_product(db: SessionDep, payload: ProductCreate):
 
 @router.patch("/{product_id}", response_model=ProductRead)
 def update_product(db: SessionDep, payload: ProductUpdate, product_id: int):
-    product = db.query(ProductDB).filter(ProductDB.id == product_id).first()
-
-    if product is None:
-        raise HTTPException(status_code=404, detail="product not found")
+    product = get_product_by_id(db, product_id)
 
     data = payload.model_dump(exclude_unset=True)
 
@@ -115,8 +117,6 @@ def update_product(db: SessionDep, payload: ProductUpdate, product_id: int):
 
 @router.delete("/{product_id}", status_code=204)
 def delete_product(db: SessionDep, product_id: int):
-    product = db.query(ProductDB).filter(ProductDB.id == product_id).first()
-    if product is None:
-        raise HTTPException(status_code=404, detail="product not found")
+    product = get_product_by_id(db, product_id)
     db.delete(product)
     db.commit()
