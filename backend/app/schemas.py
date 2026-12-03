@@ -1,0 +1,38 @@
+from pydantic import BaseModel, Field, model_validator, ConfigDict
+
+
+class ProductCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    description: str | None = None
+    category_id: int = Field(gt=0)
+    price_cents: int = Field(gt=0)
+    discount_price_cents: int | None = Field(gt=0, default=None)
+    stock: int = Field(ge=0, default=0)
+    image: str = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def check_discount_price(self):
+        if self.discount_price_cents is not None and self.discount_price_cents >= self.price_cents:
+            raise ValueError("discount_price_cents must be less than price_cents")
+        return self
+
+class ProductUpdate(BaseModel):
+    name: str | None = Field(min_length=1, max_length=100, default=None)
+    description: str | None = None
+    category_id: int | None = Field(gt=0, default=None)
+    price_cents: int | None = Field(gt=0, default=None)
+    discount_price_cents: int | None = Field(gt=0, default=None)
+    stock: int | None = Field(ge=0, default=None)
+    image: str | None = Field(min_length=1, default=None)
+
+class ProductRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    description: str | None
+    category_id: int
+    price_cents: int
+    discount_price_cents: int | None
+    stock: int
+    image: str
