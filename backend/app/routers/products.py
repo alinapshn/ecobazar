@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 
 from app.database import SessionDep
 from app.models import ProductDB, CategoryDB
-from app.schemas import ProductRead, ProductCreate
+from app.schemas import ProductRead, ProductCreate, ProductUpdate
 
 router = APIRouter(prefix="/products", tags=["products"])
 
@@ -57,3 +57,58 @@ def create_product(db: SessionDep, payload: ProductCreate):
     db.commit()
     db.refresh(new_product)
     return new_product
+
+@router.patch("/{product_id}", response_model=ProductRead)
+def update_product(db: SessionDep, payload: ProductUpdate, product_id: int):
+    product = db.query(ProductDB).filter(ProductDB.id == product_id).first()
+
+    if product is None:
+        raise HTTPException(status_code=404, detail="product not found")
+
+    data = payload.model_dump(exclude_unset=True)
+
+    required_field = ["name", "image", "category_id", "price_cents", "stock"]
+
+    for field in required_field:
+        if field in data and data[field] is None:
+            raise HTTPException(status_code=400, detail=f"{field} cannot be null")
+
+    clean_fields = ["name", "image"]
+
+    for field in clean_fields:
+        if field in data:
+            clean_field = data[field].strip()
+            if clean_field == "":
+                raise HTTPException(status_code=400, detail=f"{field} cannot be blank")
+            data[field] = clean_field
+
+    if "description" in data and data["description"] is not None:
+        clean_description = data["description"].strip()
+        if clean_description == "":
+            clean_description = None
+        data["description"] = clean_description
+
+    if "name" in data:
+        not_unique_name = (db.query(ProductDB)
+                       .filter(ProductDB.name == data["name"], ProductDB.id != product.id)
+                       .first())
+        if not_unique_name:
+            raise HTTPException(status_code=409, detail="product with this name already exists")
+
+    if "category_id" in data:
+        category = db.query(CategoryDB).filter(CategoryDB.id == data["category_id"]).first()
+        if not category:
+            raise HTTPException(status_code=400, detail="this category does not exist")
+
+    final_price = data.get("price_cents", product.price_cents)
+    final_discount = data.get("discount_price_cents", product.discount_price_cents)
+
+    if final_discount is not None and final_discount >= final_price:
+        raise HTTPException(status_code=400, detail="discount_price_cents must be less than price_cents")
+
+    for key, value in data.items():
+        setattr(product, key, value)
+
+    db.commit()
+    db.refresh(product)
+    return product
