@@ -27,10 +27,7 @@ with a real database, so products, cart and orders no longer live in static JSON
 - [x] Alembic migrations for `categories` and `products`
 - [x] Seed script: imports 112 products and 17 categories from the v1 JSON
 - [x] Product CRUD API — `GET / POST / PATCH / DELETE /products` with validation ([#1](https://github.com/alinapshn/ecobazar/issues/1))
-
-**In progress**
-
-- [ ] Category list API — `GET /categories` ([#2](https://github.com/alinapshn/ecobazar/issues/2))
+- [x] Category list API — `GET /categories`, sorted by name ([#2](https://github.com/alinapshn/ecobazar/issues/2))
 
 **Planned**
 
@@ -50,7 +47,7 @@ with a real database, so products, cart and orders no longer live in static JSON
 │   │   ├── database.py     # engine, session, get_db
 │   │   ├── models.py       # SQLAlchemy models (CategoryDB, ProductDB)
 │   │   ├── schemas.py      # Pydantic schemas (request / response)
-│   │   └── routers/        # API endpoints (products)
+│   │   └── routers/        # API endpoints (products, categories)
 │   ├── alembic/            # database migrations
 │   ├── scripts/seed.py     # fills the database with products from JSON
 │   └── requirements.txt
