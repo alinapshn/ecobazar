@@ -26,14 +26,14 @@ with a real database, so products, cart and orders no longer live in static JSON
 - [x] Database connection and session dependency (`get_db`)
 - [x] Alembic migrations for `categories` and `products`
 - [x] Seed script: imports 112 products and 17 categories from the v1 JSON
+- [x] Product CRUD API — `GET / POST / PATCH / DELETE /products` with validation ([#1](https://github.com/alinapshn/ecobazar/issues/1))
 
 **In progress**
 
-- [ ] Product CRUD API — `GET / POST / PATCH / DELETE /products` ([#1](https://github.com/alinapshn/ecobazar/issues/1))
+- [ ] Category list API — `GET /categories` ([#2](https://github.com/alinapshn/ecobazar/issues/2))
 
 **Planned**
 
-- [ ] Category list API ([#2](https://github.com/alinapshn/ecobazar/issues/2))
 - [ ] Automated tests for the API ([#3](https://github.com/alinapshn/ecobazar/issues/3))
 - [ ] Admin-only product management ([#4](https://github.com/alinapshn/ecobazar/issues/4))
 - [ ] Connect the frontend to the API instead of static JSON
@@ -49,7 +49,8 @@ with a real database, so products, cart and orders no longer live in static JSON
 │   │   ├── main.py         # FastAPI app
 │   │   ├── database.py     # engine, session, get_db
 │   │   ├── models.py       # SQLAlchemy models (CategoryDB, ProductDB)
-│   │   └── schemas.py      # Pydantic schemas (request / response)
+│   │   ├── schemas.py      # Pydantic schemas (request / response)
+│   │   └── routers/        # API endpoints (products)
 │   ├── alembic/            # database migrations
 │   ├── scripts/seed.py     # fills the database with products from JSON
 │   └── requirements.txt
