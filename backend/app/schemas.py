@@ -36,3 +36,9 @@ class ProductRead(BaseModel):
     discount_price_cents: int | None
     stock: int
     image: str
+
+class CategoryRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
