@@ -1,5 +1,7 @@
 # Ecobazar — Organic Grocery Store (Full-Stack)
 
+[![Tests](https://github.com/alinapshn/ecobazar/actions/workflows/tests.yml/badge.svg)](https://github.com/alinapshn/ecobazar/actions/workflows/tests.yml)
+
 > 🚧 **Status: in active development.** This is my diploma project.
 > The frontend comes from the first, frontend-only prototype:
 > **[alinapshn/ecobazar-v1](https://github.com/alinapshn/ecobazar-v1)** (archived).
@@ -15,6 +17,8 @@ with a real database, so products, cart and orders no longer live in static JSON
 | Frontend | React 19, React Router 7, Vite 7, SCSS |
 | Backend | Python, FastAPI, Pydantic v2 |
 | Database | SQLAlchemy 2 (ORM), Alembic (migrations), SQLite locally — PostgreSQL planned |
+| Testing | pytest, FastAPI `TestClient`, separate SQLite test database |
+| CI | GitHub Actions: tests run on every push to `main` and every pull request |
 | Workflow | Git feature branches, GitHub Issues, Pull Requests |
 
 ## Progress
@@ -28,10 +32,11 @@ with a real database, so products, cart and orders no longer live in static JSON
 - [x] Seed script: imports 112 products and 17 categories from the v1 JSON
 - [x] Product CRUD API — `GET / POST / PATCH / DELETE /products` with validation ([#1](https://github.com/alinapshn/ecobazar/issues/1))
 - [x] Category list API — `GET /categories`, sorted by name ([#2](https://github.com/alinapshn/ecobazar/issues/2))
+- [x] Automated tests for the product API — 13 tests with pytest ([#3](https://github.com/alinapshn/ecobazar/issues/3))
+- [x] CI: tests run automatically with GitHub Actions ([#9](https://github.com/alinapshn/ecobazar/issues/9))
 
 **Planned**
 
-- [ ] Automated tests for the API ([#3](https://github.com/alinapshn/ecobazar/issues/3))
 - [ ] Admin-only product management ([#4](https://github.com/alinapshn/ecobazar/issues/4))
 - [ ] Connect the frontend to the API instead of static JSON
 - [ ] Users, authentication, cart and orders
@@ -41,6 +46,7 @@ with a real database, so products, cart and orders no longer live in static JSON
 
 ```text
 .
+├── .github/workflows/      # GitHub Actions (tests.yml)
 ├── backend/
 │   ├── app/
 │   │   ├── main.py         # FastAPI app
@@ -50,6 +56,8 @@ with a real database, so products, cart and orders no longer live in static JSON
 │   │   └── routers/        # API endpoints (products, categories)
 │   ├── alembic/            # database migrations
 │   ├── scripts/seed.py     # fills the database with products from JSON
+│   ├── tests/              # pytest tests and fixtures (conftest.py)
+│   ├── pytest.ini
 │   └── requirements.txt
 └── frontend/               # React app (from ecobazar-v1)
 ```
@@ -93,3 +101,16 @@ npm run dev
 ```
 
 Open http://localhost:5173
+
+## Running Tests
+
+```bash
+cd backend
+pytest
+```
+
+Tests use a separate SQLite database (`test.db`), created empty before each test
+and removed after it, so your development database is never changed.
+
+The same tests run automatically on GitHub Actions for every push to `main`
+and every pull request — see the badge at the top.
