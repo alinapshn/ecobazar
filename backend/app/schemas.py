@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, model_validator, ConfigDict, EmailStr
+from pydantic import BaseModel, Field, model_validator, ConfigDict, EmailStr, field_validator
 
 
 class ProductCreate(BaseModel):
@@ -46,3 +46,10 @@ class CategoryRead(BaseModel):
 class UserCreate(BaseModel):
     email: EmailStr
     password: str = Field(min_length=8, max_length=72)
+
+    @field_validator("password")
+    @classmethod
+    def check_password_bytes(cls, value):
+        if len(value.encode("utf-8")) > 72:
+            raise ValueError("password is too long")
+        return value
