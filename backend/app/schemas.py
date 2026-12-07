@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, model_validator, ConfigDict
+from pydantic import BaseModel, Field, model_validator, ConfigDict, EmailStr
 
 
 class ProductCreate(BaseModel):
@@ -42,3 +42,7 @@ class CategoryRead(BaseModel):
 
     id: int
     name: str
+
+class UserCreate(BaseModel):
+    email: EmailStr
+    password: str = Field(min_length=8, max_length=72)
