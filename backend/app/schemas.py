@@ -53,3 +53,18 @@ class UserCreate(BaseModel):
         if len(value.encode("utf-8")) > 72:
             raise ValueError("password is too long")
         return value
+
+class UserRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    email: str
+    role: str
+    first_name: str | None
+    last_name: str | None
+    phone_number: str | None
+    image: str | None
+
+class Token(BaseModel):
+    access_token: str
+    token_type: str = "bearer"
