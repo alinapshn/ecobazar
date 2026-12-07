@@ -23,3 +23,14 @@ class ProductDB(Base):
     stock = Column(Integer, nullable=False, default=0)
 
     category = relationship("CategoryDB", back_populates="products")
+
+class UserDB(Base):
+    __tablename__ = "users"
+    id = Column(Integer, primary_key=True)
+    email = Column(String, nullable=False, unique=True)
+    hashed_password = Column(String, nullable=False)
+    role = Column(String, nullable=False, server_default="customer")
+    first_name = Column(String, nullable=True)
+    last_name = Column(String, nullable=True)
+    phone_number = Column(String, unique=True)
+    image = Column(String, nullable=True)
