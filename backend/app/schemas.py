@@ -65,6 +65,10 @@ class UserRead(BaseModel):
     phone_number: str | None
     image: str | None
 
+class UserLogin(BaseModel):
+    email: EmailStr
+    password: str
+
 class Token(BaseModel):
     access_token: str
     token_type: str = "bearer"
