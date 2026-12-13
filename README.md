@@ -16,6 +16,7 @@ with a real database, so products, cart and orders no longer live in static JSON
 | :--- | :--- |
 | Frontend | React 19, React Router 7, Vite 7, SCSS |
 | Backend | Python, FastAPI, Pydantic v2 |
+| Auth | JWT access tokens (PyJWT), bcrypt password hashing |
 | Database | SQLAlchemy 2 (ORM), Alembic (migrations), SQLite locally — PostgreSQL planned |
 | Testing | pytest, FastAPI `TestClient`, separate SQLite test database |
 | CI | GitHub Actions: tests run on every push to `main` and every pull request |
@@ -28,18 +29,19 @@ with a real database, so products, cart and orders no longer live in static JSON
 - [x] Frontend copied from v1: 15 pages (shop, product page, cart, wishlist, checkout, blog …)
 - [x] FastAPI app with a `/health` endpoint
 - [x] Database connection and session dependency (`get_db`)
-- [x] Alembic migrations for `categories` and `products`
+- [x] Alembic migrations for `categories`, `products` and `users`
 - [x] Seed script: imports 112 products and 17 categories from the v1 JSON
 - [x] Product CRUD API — `GET / POST / PATCH / DELETE /products` with validation ([#1](https://github.com/alinapshn/ecobazar/issues/1))
 - [x] Category list API — `GET /categories`, sorted by name ([#2](https://github.com/alinapshn/ecobazar/issues/2))
 - [x] Automated tests for the product API — 13 tests with pytest ([#3](https://github.com/alinapshn/ecobazar/issues/3))
 - [x] CI: tests run automatically with GitHub Actions ([#9](https://github.com/alinapshn/ecobazar/issues/9))
+- [x] User registration and login with JWT — `POST /auth/register`, `POST /auth/login`, `GET /auth/me` ([#11](https://github.com/alinapshn/ecobazar/issues/11))
 
 **Planned**
 
 - [ ] Admin-only product management ([#4](https://github.com/alinapshn/ecobazar/issues/4))
 - [ ] Connect the frontend to the API instead of static JSON
-- [ ] Users, authentication, cart and orders
+- [ ] User profile, cart and orders
 - [ ] Docker and deployment
 
 ## Project Structure
@@ -53,10 +55,12 @@ with a real database, so products, cart and orders no longer live in static JSON
 │   │   ├── database.py     # engine, session, get_db
 │   │   ├── models.py       # SQLAlchemy models (CategoryDB, ProductDB)
 │   │   ├── schemas.py      # Pydantic schemas (request / response)
-│   │   └── routers/        # API endpoints (products, categories)
+│   │   ├── security.py     # password hashing, JWT, current user dependency
+│   │   └── routers/        # API endpoints (products, categories, auth)
 │   ├── alembic/            # database migrations
 │   ├── scripts/seed.py     # fills the database with products from JSON
 │   ├── tests/              # pytest tests and fixtures (conftest.py)
+│   ├── .env.example        # environment variables template
 │   ├── pytest.ini
 │   └── requirements.txt
 └── frontend/               # React app (from ecobazar-v1)
@@ -70,7 +74,11 @@ Prices are stored in **cents** (integers) to avoid floating-point errors.
 - **products** — `id`, `name` (unique), `description`, `image`, `category_id` → categories,
   `price_cents`, `discount_price_cents` (nullable), `stock`
 
+- **users** — `id`, `email` (unique), `hashed_password`, `role` (`customer` by default / `admin`),
+  `first_name`, `last_name`, `phone_number` (unique), `image` — profile fields are optional
+
 A category cannot be deleted while it still has products (`ON DELETE RESTRICT`).
+Passwords are never stored in plain text — only bcrypt hashes.
 
 ## Getting Started
 
@@ -82,6 +90,7 @@ python -m venv .venv
 source .venv/bin/activate          # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
+cp .env.example .env               # then set your own SECRET_KEY (see below)
 alembic upgrade head               # create the tables
 python -m scripts.seed             # load products and categories
 uvicorn app.main:app --reload
@@ -89,8 +98,21 @@ uvicorn app.main:app --reload
 
 API docs (Swagger UI): http://127.0.0.1:8000/docs
 
-By default the app uses a local SQLite file `ecobazar.db`.
-To use another database, set `DATABASE_URL` in `backend/.env`.
+Settings live in `backend/.env` (not committed to git):
+
+| Variable | Purpose |
+| :--- | :--- |
+| `SECRET_KEY` | **Required.** Signs JWT tokens. Generate one with `python -c "import secrets; print(secrets.token_hex(32))"` |
+| `ACCESS_TOKEN_EXPIRE_MINUTES` | Token lifetime, default `60` |
+| `DATABASE_URL` | Database connection, default `sqlite:///./ecobazar.db` |
+
+### Authentication
+
+1. `POST /auth/register` with `email` and `password` (8+ characters)
+2. `POST /auth/login` with the same data → returns `access_token`
+3. Send it with protected requests: `Authorization: Bearer <access_token>`
+   (in Swagger UI: the **Authorize** button)
+4. `GET /auth/me` returns the current user
 
 ### Frontend
 
@@ -111,6 +133,9 @@ pytest
 
 Tests use a separate SQLite database (`test.db`), created empty before each test
 and removed after it, so your development database is never changed.
+
+Tests cover the product and auth APIs: registration, login,
+expired and invalid tokens.
 
 The same tests run automatically on GitHub Actions for every push to `main`
 and every pull request — see the badge at the top.
