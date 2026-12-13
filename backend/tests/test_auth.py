@@ -1,3 +1,10 @@
+from datetime import datetime, timedelta, UTC
+
+import jwt
+
+from app.security import SECRET_KEY, ALGORITHM
+
+
 def user_data():
     return {
         "email": "test@test.com",
@@ -65,3 +72,30 @@ def test_login_user_wrong_email_returns_401(client):
     response = client.post("/auth/login", json=user_data())
     assert response.status_code == 401
     assert response.json()["detail"] == "invalid email or password"
+
+def test_get_current_user(client):
+    client.post("/auth/register", json=user_data())
+    login = client.post("/auth/login", json=user_data())
+    token = login.json()["access_token"]
+    response = client.get("/auth/me", headers={"Authorization": f"Bearer {token}"})
+    assert response.status_code == 200
+    assert response.json()["email"] == user_data()["email"]
+
+def test_get_current_user_without_token_returns_401(client):
+    response = client.get("/auth/me")
+    assert response.status_code == 401
+
+def test_get_current_user_invalid_token_returns_401(client):
+    response = client.get("/auth/me", headers={"Authorization": "Bearer abc"})
+    assert response.status_code == 401
+
+def test_get_current_user_expired_token_returns_401(client):
+    register = client.post("/auth/register", json=user_data())
+    user_id = register.json()["id"]
+
+    expire = datetime.now(UTC) - timedelta(minutes=1)
+    payload = {"sub": str(user_id), "exp": expire}
+    token = jwt.encode(payload, SECRET_KEY, algorithm=ALGORITHM)
+
+    response = client.get("/auth/me", headers={"Authorization": f"Bearer {token}"})
+    assert response.status_code == 401
