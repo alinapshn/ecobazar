@@ -3,7 +3,7 @@ from fastapi import APIRouter, HTTPException
 from app.database import SessionDep
 from app.models import UserDB
 from app.schemas import UserCreate, UserRead, UserLogin, Token
-from app.security import hash_password, verify_password, create_access_token
+from app.security import hash_password, verify_password, create_access_token, CurrentUserDep
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -28,3 +28,7 @@ def login_user(db: SessionDep, payload: UserLogin):
         raise HTTPException(status_code=401, detail="invalid email or password")
     token = create_access_token(user.id)
     return {"access_token": token}
+
+@router.get("/me", response_model=UserRead)
+def get_current_user_info(user: CurrentUserDep):
+    return user
