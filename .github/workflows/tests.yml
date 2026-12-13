@@ -27,3 +27,6 @@ jobs:
 
       - name: Run tests
         run: pytest
+        env:
+          SECRET_KEY: test-secret-key
+          
