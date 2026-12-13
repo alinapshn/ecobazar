@@ -38,3 +38,30 @@ def test_user_registration_long_bytes_password_returns_422(client):
     response = client.post("/auth/register", json=data)
     assert response.status_code == 422
 
+def test_login_user(client):
+    data = user_data()
+    client.post("/auth/register", json=data)
+    response = client.post("/auth/login", json=data)
+    assert response.status_code == 200
+    assert "access_token" in response.json()
+    assert response.json()["token_type"] == "bearer"
+
+def test_login_email_is_case_insensitive(client):
+    data = user_data()
+    client.post("/auth/register", json=data)
+    data["email"] = "Test@Test.com"
+    response = client.post("/auth/login", json=data)
+    assert response.status_code == 200
+
+def test_login_user_wrong_password_returns_401(client):
+    data = user_data()
+    client.post("/auth/register", json=data)
+    data["password"] = "wrong-password"
+    response = client.post("/auth/login", json=data)
+    assert response.status_code == 401
+    assert response.json()["detail"] == "invalid email or password"
+
+def test_login_user_wrong_email_returns_401(client):
+    response = client.post("/auth/login", json=user_data())
+    assert response.status_code == 401
+    assert response.json()["detail"] == "invalid email or password"
