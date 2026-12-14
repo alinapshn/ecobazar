@@ -5,7 +5,8 @@ from sqlalchemy.orm import sessionmaker
 
 from app.database import Base, get_db
 from app.main import app
-from app.models import CategoryDB
+from app.models import CategoryDB, UserDB
+from app.security import hash_password
 
 TEST_DATABASE_URL = "sqlite:///./test.db"
 engine = create_engine(TEST_DATABASE_URL, connect_args={"check_same_thread": False})
@@ -17,7 +18,6 @@ def override_get_db():
         yield db
     finally:
         db.close()
-
 
 app.dependency_overrides[get_db] = override_get_db
 
@@ -37,3 +37,43 @@ def category_id(client):
     db.refresh(category)
     db.close()
     return category.id
+
+@pytest.fixture
+def admin_headers(client):
+    db = TestingSessionLocal()
+
+    email = "test-admin@test.com"
+    password = "admin123456"
+
+    admin = UserDB(
+        email=email,
+        hashed_password=hash_password(password),
+        role="admin",
+    )
+    db.add(admin)
+    db.commit()
+    db.close()
+
+    response = client.post("/auth/login", json={
+        "email": email,
+        "password": password
+    })
+    token = response.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
+
+@pytest.fixture
+def customer_headers(client):
+    email = "test-customer@test.com"
+    password = "customer123456"
+
+    register_response = client.post("/auth/register", json={
+        "email": email,
+        "password": password
+    })
+    assert register_response.status_code == 201
+    response = client.post("/auth/login", json={
+        "email": email,
+        "password": password
+    })
+    token = response.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}

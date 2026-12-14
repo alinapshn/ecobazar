@@ -4,6 +4,7 @@ from sqlalchemy.orm import Session
 from app.database import SessionDep
 from app.models import ProductDB, CategoryDB
 from app.schemas import ProductRead, ProductCreate, ProductUpdate
+from app.security import AdminUserDep
 
 router = APIRouter(prefix="/products", tags=["products"])
 
@@ -24,7 +25,7 @@ def get_product(product_id: int, db: SessionDep):
     return product
 
 @router.post("", status_code=201, response_model=ProductRead)
-def create_product(db: SessionDep, payload: ProductCreate):
+def create_product(db: SessionDep, payload: ProductCreate, admin: AdminUserDep):
     clean_name = payload.name.strip()
 
     if payload.description is not None:
@@ -64,7 +65,7 @@ def create_product(db: SessionDep, payload: ProductCreate):
     return new_product
 
 @router.patch("/{product_id}", response_model=ProductRead)
-def update_product(db: SessionDep, payload: ProductUpdate, product_id: int):
+def update_product(db: SessionDep, payload: ProductUpdate, product_id: int, admin: AdminUserDep):
     product = get_product_by_id(db, product_id)
 
     data = payload.model_dump(exclude_unset=True)
@@ -116,7 +117,7 @@ def update_product(db: SessionDep, payload: ProductUpdate, product_id: int):
     return product
 
 @router.delete("/{product_id}", status_code=204)
-def delete_product(db: SessionDep, product_id: int):
+def delete_product(db: SessionDep, product_id: int, admin: AdminUserDep):
     product = get_product_by_id(db, product_id)
     db.delete(product)
     db.commit()

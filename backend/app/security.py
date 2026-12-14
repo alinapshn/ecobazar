@@ -56,3 +56,10 @@ def get_current_user(
     return user
 
 CurrentUserDep = Annotated[UserDB, Depends(get_current_user)]
+
+def get_current_admin(user: CurrentUserDep) -> UserDB:
+    if user.role != "admin":
+        raise HTTPException(status_code=403, detail="admin privileges required")
+    return user
+
+AdminUserDep = Annotated[UserDB, Depends(get_current_admin)]
