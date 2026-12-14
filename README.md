@@ -36,10 +36,11 @@ with a real database, so products, cart and orders no longer live in static JSON
 - [x] Automated tests for the product API — 13 tests with pytest ([#3](https://github.com/alinapshn/ecobazar/issues/3))
 - [x] CI: tests run automatically with GitHub Actions ([#9](https://github.com/alinapshn/ecobazar/issues/9))
 - [x] User registration and login with JWT — `POST /auth/register`, `POST /auth/login`, `GET /auth/me` ([#11](https://github.com/alinapshn/ecobazar/issues/11))
+- [x] Admin-only product management — creating, updating and deleting products requires the `admin` role ([#4](https://github.com/alinapshn/ecobazar/issues/4))
+- [x] Command-line script to make a user an admin ([#14](https://github.com/alinapshn/ecobazar/issues/14))
 
 **Planned**
 
-- [ ] Admin-only product management ([#4](https://github.com/alinapshn/ecobazar/issues/4))
 - [ ] Connect the frontend to the API instead of static JSON
 - [ ] User profile, cart and orders
 - [ ] Docker and deployment
@@ -53,9 +54,10 @@ with a real database, so products, cart and orders no longer live in static JSON
 │   ├── app/
 │   │   ├── main.py         # FastAPI app
 │   │   ├── database.py     # engine, session, get_db
-│   │   ├── models.py       # SQLAlchemy models (CategoryDB, ProductDB)
+│   │   ├── models.py       # SQLAlchemy models (CategoryDB, ProductDB, UserDB)
 │   │   ├── schemas.py      # Pydantic schemas (request / response)
-│   │   ├── security.py     # password hashing, JWT, current user dependency
+│   │   ├── security.py     # password hashing, JWT, current user and admin dependencies
+│   │   ├── create_admin.py # command-line script: make a user an admin
 │   │   └── routers/        # API endpoints (products, categories, auth)
 │   ├── alembic/            # database migrations
 │   ├── scripts/seed.py     # fills the database with products from JSON
@@ -114,6 +116,21 @@ Settings live in `backend/.env` (not committed to git):
    (in Swagger UI: the **Authorize** button)
 4. `GET /auth/me` returns the current user
 
+Viewing products is public. Creating, updating and deleting products
+(`POST`, `PATCH`, `DELETE /products`) requires an **admin** token:
+without a token the API returns `401`, with a customer's token — `403`.
+
+### Admin access
+
+Registration always creates a `customer`, so there is no way to become an admin through the API.
+To make a registered user an admin, run from `backend/`:
+
+```bash
+python -m app.create_admin <email>
+```
+
+Then log in again with that user — the new token gives admin access.
+
 ### Frontend
 
 ```bash
@@ -135,7 +152,7 @@ Tests use a separate SQLite database (`test.db`), created empty before each test
 and removed after it, so your development database is never changed.
 
 Tests cover the product and auth APIs: registration, login,
-expired and invalid tokens.
+expired and invalid tokens, and admin-only access to product changes (`401` / `403`).
 
 The same tests run automatically on GitHub Actions for every push to `main`
 and every pull request — see the badge at the top.
