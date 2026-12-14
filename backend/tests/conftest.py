@@ -19,7 +19,6 @@ def override_get_db():
     finally:
         db.close()
 
-
 app.dependency_overrides[get_db] = override_get_db
 
 @pytest.fixture
@@ -55,6 +54,23 @@ def admin_headers(client):
     db.commit()
     db.close()
 
+    response = client.post("/auth/login", json={
+        "email": email,
+        "password": password
+    })
+    token = response.json()["access_token"]
+    return {"Authorization": f"Bearer {token}"}
+
+@pytest.fixture
+def customer_headers(client):
+    email = "test-customer@test.com"
+    password = "customer123456"
+
+    register_response = client.post("/auth/register", json={
+        "email": email,
+        "password": password
+    })
+    assert register_response.status_code == 201
     response = client.post("/auth/login", json={
         "email": email,
         "password": password
