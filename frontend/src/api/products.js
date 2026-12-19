@@ -19,3 +19,19 @@ export async function fetchCategories() {
 
     return response.json();
 }
+
+export function mapProduct(apiProduct, categories) {
+    const category = categories.find((c) => c.id === apiProduct.category_id);
+
+    return {
+        id: apiProduct.id,
+        name: apiProduct.name,
+        image: apiProduct.image,
+        description: apiProduct.description,
+        category: category.name,
+        priceCents: apiProduct.price_cents,
+        discountPriceCents: apiProduct.discount_price_cents,
+        inStock: apiProduct.stock > 0,
+        tags: [],
+    };
+}
