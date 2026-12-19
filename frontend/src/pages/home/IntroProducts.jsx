@@ -1,8 +1,9 @@
-import { products } from "../../../data/products.js";
+import { useProducts } from "../../context/ProductsContext.js";
 import { ProductCard } from "../../components/ProductCard";
 import "./introProducts.scss";
 
 export function IntroProducts() {
+  const { products } = useProducts();
   return (
     <section className="intro-prod">
       <div className="container">
