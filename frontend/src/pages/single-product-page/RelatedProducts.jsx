@@ -1,9 +1,18 @@
 import { ProductCard } from "../../components/ProductCard";
-import { getRelatedProducts } from "../../../data/products";
+import { useProducts } from "../../context/ProductsContext.js";
 import "./relatedProducts.scss";
 
 export function RelatedProducts({ currentProduct }) {
-  const related = getRelatedProducts(currentProduct, 4);
+  const { products } = useProducts();
+
+  const related = products
+      .filter(
+          (product) =>
+              product.category === currentProduct.category &&
+              product.id !== currentProduct.id &&
+              product.inStock,
+      )
+      .slice(0, 4);
 
   return (
     <section className="related">
