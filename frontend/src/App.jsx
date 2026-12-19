@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router";
 import { ModalProvider } from "./context/ModalProvider";
 import { WishlistProvider } from "./context/WishlistProvider";
 import { CartProvider } from "./context/CartProvider";
+import { ProductsProvider } from "./context/ProductsProvider.jsx";
 import { Header } from "./components/Header";
 import { HomePage } from "./pages/home/HomePage";
 import { ProductPage } from "./pages/single-product-page/ProductPage";
@@ -24,37 +25,39 @@ import "./App.scss";
 
 function App() {
   return (
-    <CartProvider>
-      <WishlistProvider>
-        <ModalProvider>
-          <Header />
-          <Breadcrumbs />
-          <main>
-            <Routes>
-              <Route index element={<HomePage />} />
-              <Route
-                path="/shop/:categoryName/:productId"
-                element={<ProductPage />}
-              />
-              <Route path="shop" element={<ShopPage />} />
-              <Route path="wishlist" element={<WishlistPage />} />
-              <Route path="cart" element={<CartPage />} />
-              <Route path="checkout" element={<CheckoutPage />} />
-              <Route path="blog" element={<BlogsPage />} />
-              <Route path="blog/:blogId" element={<SingleBlogPage />} />
-              <Route path="about" element={<AboutPage />} />
-              <Route path="contact" element={<ContactPage />} />
-              <Route path="faqs" element={<FaqsPage />} />
-              <Route path="signIn" element={<SignIn />} />
-              <Route path="signUp" element={<SignUp />} />
-              <Route path="*" element={<NotFoundPage />} />
-            </Routes>
-          </main>
-          <Subscribe />
-          <Footer />
-        </ModalProvider>
-      </WishlistProvider>
-    </CartProvider>
+    <ProductsProvider>
+      <CartProvider>
+        <WishlistProvider>
+          <ModalProvider>
+            <Header />
+            <Breadcrumbs />
+            <main>
+              <Routes>
+                <Route index element={<HomePage />} />
+                <Route
+                  path="/shop/:categoryName/:productId"
+                  element={<ProductPage />}
+                />
+                <Route path="shop" element={<ShopPage />} />
+                <Route path="wishlist" element={<WishlistPage />} />
+                <Route path="cart" element={<CartPage />} />
+                <Route path="checkout" element={<CheckoutPage />} />
+                <Route path="blog" element={<BlogsPage />} />
+                <Route path="blog/:blogId" element={<SingleBlogPage />} />
+                <Route path="about" element={<AboutPage />} />
+                <Route path="contact" element={<ContactPage />} />
+                <Route path="faqs" element={<FaqsPage />} />
+                <Route path="signIn" element={<SignIn />} />
+                <Route path="signUp" element={<SignUp />} />
+                <Route path="*" element={<NotFoundPage />} />
+              </Routes>
+            </main>
+            <Subscribe />
+            <Footer />
+          </ModalProvider>
+        </WishlistProvider>
+      </CartProvider>
+    </ProductsProvider>
   );
 }
 
