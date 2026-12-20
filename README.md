@@ -39,10 +39,13 @@ with a real database, so products, cart and orders no longer live in static JSON
 - [x] Admin-only product management — creating, updating and deleting products requires the `admin` role ([#4](https://github.com/alinapshn/ecobazar/issues/4))
 - [x] Command-line script to make a user an admin ([#14](https://github.com/alinapshn/ecobazar/issues/14))
 - [x] Frontend loads products and categories from the API, with loading and error states ([#16](https://github.com/alinapshn/ecobazar/issues/16))
+- [x] Shopping cart API — each user has their own cart in the database ([#18](https://github.com/alinapshn/ecobazar/issues/18))
 
 **Planned**
 
-- [ ] User profile, cart and orders
+- [ ] Orders
+- [ ] User profile
+- [ ] Connect the frontend cart and login forms to the API
 - [ ] Docker and deployment
 
 ## Project Structure
@@ -54,11 +57,11 @@ with a real database, so products, cart and orders no longer live in static JSON
 │   ├── app/
 │   │   ├── main.py         # FastAPI app
 │   │   ├── database.py     # engine, session, get_db
-│   │   ├── models.py       # SQLAlchemy models (CategoryDB, ProductDB, UserDB)
+│   │   ├── models.py       # SQLAlchemy models (CategoryDB, ProductDB, UserDB, CartItemDB)
 │   │   ├── schemas.py      # Pydantic schemas (request / response)
 │   │   ├── security.py     # password hashing, JWT, current user and admin dependencies
 │   │   ├── create_admin.py # command-line script: make a user an admin
-│   │   └── routers/        # API endpoints (products, categories, auth)
+│   │   └── routers/        # API endpoints (products, categories, auth, cart)
 │   ├── alembic/            # database migrations
 │   ├── scripts/seed.py     # fills the database with products from JSON
 │   ├── tests/              # pytest tests and fixtures (conftest.py)
@@ -84,8 +87,12 @@ Prices are stored in **cents** (integers) to avoid floating-point errors.
 
 - **users** — `id`, `email` (unique), `hashed_password`, `role` (`customer` by default / `admin`),
   `first_name`, `last_name`, `phone_number` (unique), `image` — profile fields are optional
+- **cart_items** — `id`, `user_id` → users, `product_id` → products, `quantity`;
+  one row per user and product (`UNIQUE (user_id, product_id)`)
 
 A category cannot be deleted while it still has products (`ON DELETE RESTRICT`).
+Cart items are deleted together with their user or product (`ON DELETE CASCADE`).
+SQLite does not check foreign keys by default, so `database.py` turns this on for every connection.
 Passwords are never stored in plain text — only bcrypt hashes.
 
 ## Getting Started
@@ -125,6 +132,20 @@ Settings live in `backend/.env` (not committed to git):
 Viewing products is public. Creating, updating and deleting products
 (`POST`, `PATCH`, `DELETE /products`) requires an **admin** token:
 without a token the API returns `401`, with a customer's token — `403`.
+
+### Shopping cart
+
+All cart endpoints require a token. The user is always taken from the token,
+so everyone sees and changes only their own cart.
+
+| Method | Path | Action |
+| :--- | :--- | :--- |
+| `GET` | `/cart` | items and the total price (discount prices included) |
+| `POST` | `/cart/items` | add a product; if it is already in the cart, the quantity is increased |
+| `PATCH` | `/cart/items/{product_id}` | set a new quantity |
+| `DELETE` | `/cart/items/{product_id}` | remove a product |
+
+The quantity cannot be higher than the stock (`409`). Adding to the cart does not reduce the stock.
 
 ### Admin access
 
@@ -168,8 +189,9 @@ pytest
 Tests use a separate SQLite database (`test.db`), created empty before each test
 and removed after it, so your development database is never changed.
 
-Tests cover the product and auth APIs: registration, login,
-expired and invalid tokens, and admin-only access to product changes (`401` / `403`).
+Tests cover the product, auth and cart APIs: registration, login,
+expired and invalid tokens, admin-only access to product changes (`401` / `403`),
+stock limits, cart totals and access to another user's cart.
 
 The same tests run automatically on GitHub Actions for every push to `main`
 and every pull request — see the badge at the top.
