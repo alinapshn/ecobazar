@@ -71,3 +71,9 @@ def update_cart_item(product_id: int, db: SessionDep, user: CurrentUserDep, payl
     db.commit()
     db.refresh(cart_item)
     return cart_item
+
+@router.delete("/items/{product_id}", status_code=204)
+def delete_cart_item(db: SessionDep, user: CurrentUserDep, product_id: int):
+    cart_item = get_cart_item(db, user.id, product_id)
+    db.delete(cart_item)
+    db.commit()
