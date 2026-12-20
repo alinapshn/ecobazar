@@ -5,7 +5,7 @@ from sqlalchemy.orm import sessionmaker
 
 from app.database import Base, get_db
 from app.main import app
-from app.models import CategoryDB, UserDB
+from app.models import CategoryDB, UserDB, ProductDB
 from app.security import hash_password
 
 TEST_DATABASE_URL = "sqlite:///./test.db"
@@ -77,3 +77,19 @@ def customer_headers(client):
     })
     token = response.json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
+
+@pytest.fixture
+def product_id(client, category_id):
+    db = TestingSessionLocal()
+    product = ProductDB(
+        name="Test Apple",
+        image="images/products/green-apples.jpg",
+        category_id=category_id,
+        price_cents=299,
+        stock=10,
+    )
+    db.add(product)
+    db.commit()
+    db.refresh(product)
+    db.close()
+    return product.id
