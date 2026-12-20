@@ -76,3 +76,9 @@ class Token(BaseModel):
 class CartItemCreate(BaseModel):
     product_id: int = Field(gt=0)
     quantity: int = Field(gt=0, default=1)
+
+class CartItemRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    quantity: int
+    product: ProductRead

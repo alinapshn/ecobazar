@@ -43,3 +43,4 @@ class CartItemDB(Base):
     quantity = Column(Integer, nullable=False)
 
     __table_args__ = (UniqueConstraint("user_id", "product_id"),)
+    product = relationship("ProductDB")
