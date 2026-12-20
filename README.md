@@ -38,10 +38,10 @@ with a real database, so products, cart and orders no longer live in static JSON
 - [x] User registration and login with JWT — `POST /auth/register`, `POST /auth/login`, `GET /auth/me` ([#11](https://github.com/alinapshn/ecobazar/issues/11))
 - [x] Admin-only product management — creating, updating and deleting products requires the `admin` role ([#4](https://github.com/alinapshn/ecobazar/issues/4))
 - [x] Command-line script to make a user an admin ([#14](https://github.com/alinapshn/ecobazar/issues/14))
+- [x] Frontend loads products and categories from the API, with loading and error states ([#16](https://github.com/alinapshn/ecobazar/issues/16))
 
 **Planned**
 
-- [ ] Connect the frontend to the API instead of static JSON
 - [ ] User profile, cart and orders
 - [ ] Docker and deployment
 
@@ -66,6 +66,12 @@ with a real database, so products, cart and orders no longer live in static JSON
 │   ├── pytest.ini
 │   └── requirements.txt
 └── frontend/               # React app (from ecobazar-v1)
+    ├── src/
+    │   ├── api/            # requests to the backend API
+    │   ├── components/     # shared components
+    │   ├── context/        # shared state (products, cart, wishlist, modal)
+    │   └── pages/
+    └── .env.example        # environment variables template
 ```
 
 ## Database
@@ -136,10 +142,21 @@ Then log in again with that user — the new token gives admin access.
 ```bash
 cd frontend
 npm install
+
+cp .env.example .env               # API address
 npm run dev
 ```
 
 Open http://localhost:5173
+
+The backend must be running too (in a second terminal), because products and categories
+come from the API. Without it the shop shows an error message instead of products.
+
+| Variable | Purpose |
+| :--- | :--- |
+| `VITE_API_URL` | Address of the backend API, `http://localhost:8000` for local development |
+
+The API accepts browser requests only from `http://localhost:5173` (CORS, see `backend/app/main.py`).
 
 ## Running Tests
 
