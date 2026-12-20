@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from "react";
 import { useSearchParams } from "react-router-dom";
-import { products } from "../../../data/products";
+import { useProducts } from "../../context/ProductsContext.js";
 import { FiltersHeader } from "../../components/FiltersHeader";
 import { Filters } from "./Filters";
 import { ProductsGrid } from "./ProductsGrid";
@@ -8,6 +8,15 @@ import { Pagination } from "../../components/Pagination";
 import "./shopPage.scss";
 
 export function ShopPage() {
+  const { products, isLoading, error } = useProducts();
+
+  if (isLoading) return <p>Loading...</p>;
+  if (error) return <p>{error}</p>;
+
+  return <ShopContent products={products} />;
+}
+
+function ShopContent({ products }) {
   const [searchParams, setSearchParams] = useSearchParams();
   const categoryFromUrl = searchParams.get("category");
 
@@ -42,7 +51,7 @@ export function ShopPage() {
       maxPrice: Math.max(...prices),
       categoriesList: list,
     };
-  }, []);
+  }, [products]);
 
   const [currentPage, setCurrentPage] = useState(1);
 
@@ -89,7 +98,7 @@ export function ShopPage() {
       .sort((a, b) =>
         a.inStock === b.inStock ? 0 : a.inStock ? -1 : 1
       );
-  }, [appliedFilters]);
+  }, [appliedFilters, products]);
 
   const itemsPerPage = 15;
   const totalPages = Math.ceil(
