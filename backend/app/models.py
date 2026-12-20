@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey
+from sqlalchemy import Column, Integer, String, ForeignKey, UniqueConstraint
 
 from sqlalchemy.orm import relationship
 
@@ -34,3 +34,12 @@ class UserDB(Base):
     last_name = Column(String, nullable=True)
     phone_number = Column(String, unique=True)
     image = Column(String, nullable=True)
+
+class CartItemDB(Base):
+    __tablename__ = "cart_items"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    product_id = Column(Integer, ForeignKey("products.id", ondelete="CASCADE"), nullable=False)
+    quantity = Column(Integer, nullable=False)
+
+    __table_args__ = (UniqueConstraint("user_id", "product_id"),)
