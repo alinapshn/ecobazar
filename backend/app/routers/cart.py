@@ -3,10 +3,21 @@ from fastapi import APIRouter, HTTPException
 from app.database import SessionDep
 from app.models import CartItemDB
 from app.routers.products import get_product_by_id
-from app.schemas import CartItemCreate, CartItemRead
+from app.schemas import CartItemCreate, CartItemRead, CartRead
 from app.security import CurrentUserDep
 
 router = APIRouter(prefix="/cart", tags=["cart"])
+
+@router.get("", response_model=CartRead)
+def get_cart(db: SessionDep, user: CurrentUserDep):
+    cart = db.query(CartItemDB).filter(CartItemDB.user_id == user.id).all()
+    total_cents = 0
+    for item in cart:
+        if item.product.discount_price_cents is not None:
+            total_cents += item.product.discount_price_cents * item.quantity
+        else:
+            total_cents += item.product.price_cents * item.quantity
+    return {"items": cart, "total_cents": total_cents}
 
 @router.post("/items", status_code=201, response_model=CartItemRead)
 def add_cart_item(db: SessionDep, user: CurrentUserDep, payload: CartItemCreate):

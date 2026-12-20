@@ -82,3 +82,7 @@ class CartItemRead(BaseModel):
 
     quantity: int
     product: ProductRead
+
+class CartRead(BaseModel):
+    items: list[CartItemRead]
+    total_cents: int
