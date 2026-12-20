@@ -3,7 +3,11 @@ import { ProductCard } from "../../components/ProductCard";
 import "./introProducts.scss";
 
 export function IntroProducts() {
-  const { products } = useProducts();
+  const { products, isLoading, error } = useProducts();
+
+  if (isLoading) return <p>Loading...</p>;
+  if (error) return <p>{error}</p>;
+
   return (
     <section className="intro-prod">
       <div className="container">
