@@ -86,3 +86,6 @@ class CartItemRead(BaseModel):
 class CartRead(BaseModel):
     items: list[CartItemRead]
     total_cents: int
+
+class CartItemUpdate(BaseModel):
+    quantity: int = Field(gt=0)
