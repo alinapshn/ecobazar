@@ -6,19 +6,20 @@ import { Featured } from "./Featured";
 import { Feedbacks } from "./Feedbacks";
 import { Video } from "./Video";
 import { News } from "./News";
-import { products } from "../../../data/products";
+import { useProducts } from "../../context/ProductsContext.js";
 
 export function HomePage() {
-  return (
-    <>
-      <Props />
-      <IntroProducts />
-      <Banners />
-      <Deals />
-      <Featured products={products} />
-      <Feedbacks />
-      <Video />
-      <News />
-    </>
+    const { products } = useProducts();
+    return (
+        <>
+          <Props />
+          <IntroProducts />
+          <Banners />
+          <Deals />
+          <Featured products={products} />
+          <Feedbacks />
+          <Video />
+          <News />
+        </>
   );
 }

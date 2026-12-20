@@ -1,7 +1,7 @@
 import { ProductCard } from "../../components/ProductCard";
 import "./featured.scss";
 
-const featuredIds = ["001", "009", "010", "005", "008"];
+const featuredIds = [1, 9, 10, 5, 8];
 
 export function Featured({ products }) {
   const featuredProducts = products.filter((product) =>

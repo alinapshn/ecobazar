@@ -1,11 +1,12 @@
 import { useLocation, NavLink } from "react-router-dom";
-import { products } from "../../data/products";
+import { useProducts } from "../context/ProductsContext.js";
 import HomeIcon from "../assets/img/breadcrumbs/home.svg";
 import ArrowIcon from "../assets/img/breadcrumbs/arrow-right.svg";
 import "./breadcrumbs.scss";
 
 export function Breadcrumbs() {
   const { pathname } = useLocation();
+  const { products } = useProducts()
   if (pathname === "/") return null;
 
   const pathnames = pathname.split("/").filter((x) => x);
@@ -33,7 +34,7 @@ export function Breadcrumbs() {
 
             let displayName = formatName(name);
             if (isLast && product) {
-              displayName = product.title || product.name;
+              displayName = product.name;
             } else if (name === "product") {
               displayName = "Shop";
             }
