@@ -50,3 +50,54 @@ def test_add_unknown_product_returns_404(client, customer_headers):
     response = client.post("/cart/items", json=item_data, headers=customer_headers)
     assert response.status_code == 404
     assert response.json()["detail"] == "product not found"
+
+def test_update_cart_item_replaces_quantity(client, product_id, customer_headers):
+    item_data = {"product_id": product_id, "quantity": 5}
+    client.post("/cart/items", json=item_data, headers=customer_headers)
+    item_data["quantity"] = 2
+    response = client.patch(f"/cart/items/{product_id}", json=item_data, headers=customer_headers)
+    assert response.status_code == 200
+    assert response.json()["quantity"] == 2
+
+def test_update_above_stock_returns_409(client, product_id, customer_headers):
+    item_data = {"product_id": product_id, "quantity": 5}
+    client.post("/cart/items", json=item_data, headers=customer_headers)
+    item_data["quantity"] = 11
+    response = client.patch(f"/cart/items/{product_id}", json=item_data, headers=customer_headers)
+    assert response.status_code == 409
+    assert response.json()["detail"] == "not enough stock"
+
+def test_update_to_zero_returns_422(client, product_id, customer_headers):
+    item_data = {"product_id": product_id, "quantity": 5}
+    client.post("/cart/items", json=item_data, headers=customer_headers)
+    item_data["quantity"] = 0
+    response = client.patch(f"/cart/items/{product_id}", json=item_data, headers=customer_headers)
+    assert response.status_code == 422
+
+def test_update_product_not_in_cart_returns_404(client, product_id, customer_headers):
+    item_data = {"product_id": product_id, "quantity": 2}
+    response = client.patch(f"/cart/items/{product_id}", json=item_data, headers=customer_headers)
+    assert response.status_code == 404
+    assert response.json()["detail"] == "product is not in the cart"
+
+def test_delete_cart_item(client, product_id, customer_headers):
+    item_data = {"product_id": product_id, "quantity": 2}
+    client.post("/cart/items", json=item_data, headers=customer_headers)
+    response_delete = client.delete(f"/cart/items/{product_id}", headers=customer_headers)
+    response_get = client.get("/cart", headers=customer_headers)
+    assert response_delete.status_code == 204
+    assert response_get.status_code == 200
+    assert len(response_get.json()["items"]) == 0
+
+def test_delete_product_not_in_cart_returns_404(client, product_id, customer_headers):
+    response = client.delete(f"/cart/items/{product_id}", headers=customer_headers)
+    assert response.status_code == 404
+    assert response.json()["detail"] == "product is not in the cart"
+
+def test_cart_total_uses_discount_price(client, product_id, admin_headers):
+    client.patch(f"/products/{product_id}", json={"discount_price_cents": 199}, headers=admin_headers)
+    item_data = {"product_id": product_id, "quantity": 2}
+    client.post("/cart/items", json=item_data, headers=admin_headers)
+    response = client.get("/cart", headers=admin_headers)
+    assert response.json()["items"][0]["product"]["id"] == product_id
+    assert response.json()["total_cents"] == 398
