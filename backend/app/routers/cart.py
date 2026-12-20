@@ -1,0 +1,40 @@
+from fastapi import APIRouter, HTTPException
+
+from app.database import SessionDep
+from app.models import CartItemDB
+from app.routers.products import get_product_by_id
+from app.schemas import CartItemCreate, CartItemRead
+from app.security import CurrentUserDep
+
+router = APIRouter(prefix="/cart", tags=["cart"])
+
+@router.post("/items", status_code=201, response_model=CartItemRead)
+def add_cart_item(db: SessionDep, user: CurrentUserDep, payload: CartItemCreate):
+    product = get_product_by_id(db, payload.product_id)
+
+    cart_item = db.query(CartItemDB).filter(
+        CartItemDB.user_id == user.id,
+        CartItemDB.product_id == payload.product_id
+    ).first()
+
+    if cart_item:
+        new_quantity = payload.quantity + cart_item.quantity
+        if new_quantity > product.stock:
+            raise HTTPException(status_code=409, detail="not enough stock")
+        cart_item.quantity = new_quantity
+        db.commit()
+        db.refresh(cart_item)
+        return cart_item
+
+    if payload.quantity > product.stock:
+        raise HTTPException(status_code=409, detail="not enough stock")
+
+    new_cart_item = CartItemDB(
+        user_id=user.id,
+        product_id=payload.product_id,
+        quantity=payload.quantity
+    )
+    db.add(new_cart_item)
+    db.commit()
+    db.refresh(new_cart_item)
+    return new_cart_item
