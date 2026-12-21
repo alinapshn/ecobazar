@@ -40,10 +40,11 @@ with a real database, so products, cart and orders no longer live in static JSON
 - [x] Command-line script to make a user an admin ([#14](https://github.com/alinapshn/ecobazar/issues/14))
 - [x] Frontend loads products and categories from the API, with loading and error states ([#16](https://github.com/alinapshn/ecobazar/issues/16))
 - [x] Shopping cart API — each user has their own cart in the database ([#18](https://github.com/alinapshn/ecobazar/issues/18))
+- [x] Orders API — place an order from the cart and view order history ([#20](https://github.com/alinapshn/ecobazar/issues/20))
 
 **Planned**
 
-- [ ] Orders
+- [ ] Mock payment for orders
 - [ ] User profile
 - [ ] Connect the frontend cart and login forms to the API
 - [ ] Docker and deployment
@@ -57,11 +58,11 @@ with a real database, so products, cart and orders no longer live in static JSON
 │   ├── app/
 │   │   ├── main.py         # FastAPI app
 │   │   ├── database.py     # engine, session, get_db
-│   │   ├── models.py       # SQLAlchemy models (CategoryDB, ProductDB, UserDB, CartItemDB)
+│   │   ├── models.py       # SQLAlchemy models (CategoryDB, ProductDB, UserDB, CartItemDB, OrderDB, OrderItemDB)
 │   │   ├── schemas.py      # Pydantic schemas (request / response)
 │   │   ├── security.py     # password hashing, JWT, current user and admin dependencies
 │   │   ├── create_admin.py # command-line script: make a user an admin
-│   │   └── routers/        # API endpoints (products, categories, auth, cart)
+│   │   └── routers/        # API endpoints (products, categories, auth, cart, orders)
 │   ├── alembic/            # database migrations
 │   ├── scripts/seed.py     # fills the database with products from JSON
 │   ├── tests/              # pytest tests and fixtures (conftest.py)
@@ -89,9 +90,15 @@ Prices are stored in **cents** (integers) to avoid floating-point errors.
   `first_name`, `last_name`, `phone_number` (unique), `image` — profile fields are optional
 - **cart_items** — `id`, `user_id` → users, `product_id` → products, `quantity`;
   one row per user and product (`UNIQUE (user_id, product_id)`)
+- **orders** — `id`, `user_id` → users, `status` (`new` by default), `total_cents`, `created_at`
+- **order_items** — `id`, `order_id` → orders, `product_id` → products (nullable),
+  `product_name`, `price_cents`, `quantity` — name and price are copied when the order is placed,
+  so the order history does not change when a product is edited or deleted
 
 A category cannot be deleted while it still has products (`ON DELETE RESTRICT`).
 Cart items are deleted together with their user or product (`ON DELETE CASCADE`).
+A user with orders cannot be deleted (`ON DELETE RESTRICT`); order items are deleted with their order (`CASCADE`);
+if a product is deleted, its order items stay and only `product_id` becomes empty (`ON DELETE SET NULL`).
 SQLite does not check foreign keys by default, so `database.py` turns this on for every connection.
 Passwords are never stored in plain text — only bcrypt hashes.
 
@@ -147,6 +154,21 @@ so everyone sees and changes only their own cart.
 
 The quantity cannot be higher than the stock (`409`). Adding to the cart does not reduce the stock.
 
+### Orders
+
+All order endpoints require a token. Users see only their own orders:
+another user's order returns `404`.
+
+| Method | Path | Action |
+| :--- | :--- | :--- |
+| `POST` | `/orders` | place an order from everything in the cart |
+| `GET` | `/orders` | order history, newest first |
+| `GET` | `/orders/{order_id}` | one order with its items |
+
+Placing an order checks the stock of every item first. If something is missing, the API
+returns `409` and nothing changes. Otherwise, in one transaction, the server calculates the total
+(discount prices included), reduces the stock and empties the cart. An empty cart returns `400`.
+
 ### Admin access
 
 Registration always creates a `customer`, so there is no way to become an admin through the API.
@@ -189,9 +211,10 @@ pytest
 Tests use a separate SQLite database (`test.db`), created empty before each test
 and removed after it, so your development database is never changed.
 
-Tests cover the product, auth and cart APIs: registration, login,
+Tests cover the product, auth, cart and order APIs: registration, login,
 expired and invalid tokens, admin-only access to product changes (`401` / `403`),
-stock limits, cart totals and access to another user's cart.
+stock limits, cart totals, order placement (stock, discounts, "all or nothing"),
+saved order prices and access to another user's cart or orders.
 
 The same tests run automatically on GitHub Actions for every push to `main`
 and every pull request — see the badge at the top.
