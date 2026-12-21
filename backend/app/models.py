@@ -53,6 +53,8 @@ class OrderDB(Base):
     total_cents = Column(Integer, nullable=False)
     created_at = Column(DateTime, nullable=False, server_default=func.now())
 
+    items = relationship("OrderItemDB")
+
 class OrderItemDB(Base):
     __tablename__ = "order_items"
     id = Column(Integer, primary_key=True)
