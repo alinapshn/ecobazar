@@ -1,0 +1,50 @@
+from fastapi import APIRouter, HTTPException
+
+from app.database import SessionDep
+from app.models import OrderDB, OrderItemDB, CartItemDB
+from app.schemas import OrderRead
+from app.security import CurrentUserDep
+
+router = APIRouter(prefix="/orders", tags=["orders"])
+
+@router.post("", status_code=201, response_model=OrderRead)
+def create_order(db: SessionDep, user: CurrentUserDep):
+    cart = db.query(CartItemDB).filter(CartItemDB.user_id == user.id).all()
+    if not cart:
+        raise HTTPException(status_code=400, detail="cart is empty")
+
+    for item in cart:
+        if item.quantity > item.product.stock:
+            raise HTTPException(status_code=409, detail="not enough stock")
+
+    total_cents = 0
+    order_items = []
+
+    for item in cart:
+        if item.product.discount_price_cents is not None:
+            price_cents = item.product.discount_price_cents
+        else:
+            price_cents = item.product.price_cents
+
+        order_items.append(OrderItemDB(
+            product_id=item.product_id,
+            product_name=item.product.name,
+            price_cents=price_cents,
+            quantity=item.quantity,
+        ))
+
+        total_cents += price_cents * item.quantity
+        item.product.stock -= item.quantity
+        db.delete(item)
+
+    new_order = OrderDB(
+        user_id=user.id,
+        total_cents=total_cents,
+        items=order_items,
+    )
+
+    db.add(new_order)
+    db.commit()
+    db.refresh(new_order)
+
+    return new_order
