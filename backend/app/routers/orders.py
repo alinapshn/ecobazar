@@ -48,3 +48,20 @@ def create_order(db: SessionDep, user: CurrentUserDep):
     db.refresh(new_order)
 
     return new_order
+
+@router.get("", response_model=list[OrderRead])
+def get_orders(db: SessionDep, user: CurrentUserDep):
+    orders = db.query(OrderDB).filter(OrderDB.user_id == user.id).order_by(OrderDB.id.desc()).all()
+    return orders
+
+@router.get("/{order_id}", response_model=OrderRead)
+def get_order(db: SessionDep, user: CurrentUserDep, order_id: int):
+    order = db.query(OrderDB).filter(
+        OrderDB.user_id == user.id,
+        OrderDB.id == order_id
+    ).first()
+
+    if order is None:
+        raise HTTPException(status_code=404, detail="order not found")
+
+    return order
