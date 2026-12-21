@@ -1,3 +1,5 @@
+from datetime import datetime
+
 from pydantic import BaseModel, Field, model_validator, ConfigDict, EmailStr, field_validator
 
 
@@ -89,3 +91,20 @@ class CartRead(BaseModel):
 
 class CartItemUpdate(BaseModel):
     quantity: int = Field(gt=0)
+
+class OrderItemRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    product_id: int | None
+    product_name: str
+    price_cents: int
+    quantity: int
+
+class OrderRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    status: str
+    total_cents: int
+    created_at: datetime
+    items: list[OrderItemRead]

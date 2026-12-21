@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, ForeignKey, UniqueConstraint
+from sqlalchemy import Column, Integer, String, ForeignKey, UniqueConstraint, DateTime, func
 
 from sqlalchemy.orm import relationship
 
@@ -44,3 +44,22 @@ class CartItemDB(Base):
 
     __table_args__ = (UniqueConstraint("user_id", "product_id"),)
     product = relationship("ProductDB")
+
+class OrderDB(Base):
+    __tablename__ = "orders"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="RESTRICT"), nullable=False)
+    status = Column(String, server_default="new", nullable=False)
+    total_cents = Column(Integer, nullable=False)
+    created_at = Column(DateTime, nullable=False, server_default=func.now())
+
+    items = relationship("OrderItemDB")
+
+class OrderItemDB(Base):
+    __tablename__ = "order_items"
+    id = Column(Integer, primary_key=True)
+    order_id = Column(Integer, ForeignKey("orders.id", ondelete="CASCADE"), nullable=False)
+    product_id = Column(Integer, ForeignKey("products.id", ondelete="SET NULL"), nullable=True)
+    product_name = Column(String, nullable=False)
+    price_cents = Column(Integer, nullable=False)
+    quantity = Column(Integer, nullable=False)
