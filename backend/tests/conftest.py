@@ -97,3 +97,9 @@ def product_id(client, category_id):
     db.refresh(product)
     db.close()
     return product.id
+
+@pytest.fixture
+def order_id(client, product_id, customer_headers):
+    client.post("/cart/items", json={"product_id": product_id, "quantity": 2}, headers=customer_headers)
+    create_order = client.post("/orders", headers=customer_headers)
+    return create_order.json()["id"]
