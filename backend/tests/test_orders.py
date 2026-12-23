@@ -51,11 +51,8 @@ def test_create_order_uses_discount_price(client, product_id, customer_headers, 
     assert response.json()["total_cents"] == 398
     assert response.json()["items"][0]["price_cents"] == 199
 
-def test_order_keeps_price_after_product_change(client, product_id, customer_headers, admin_headers):
-    client.post("/cart/items", json={"product_id": product_id, "quantity": 2}, headers=customer_headers)
-    create_order = client.post("/orders", headers=customer_headers)
+def test_order_keeps_price_after_product_change(client, product_id, customer_headers, admin_headers, order_id):
     client.patch(f"/products/{product_id}", json={"price_cents": 999}, headers=admin_headers)
-    order_id = create_order.json()["id"]
     response = client.get(f"/orders/{order_id}", headers=customer_headers)
     assert response.status_code == 200
     assert response.json()["items"][0]["price_cents"] == 299
@@ -70,18 +67,12 @@ def test_get_orders(client, product_id, customer_headers):
     assert len(response.json()) == 2
     assert response.json()[0]["id"] == second_order_id
 
-def test_get_order(client, product_id, customer_headers):
-    client.post("/cart/items", json={"product_id": product_id, "quantity": 2}, headers=customer_headers)
-    create_order = client.post("/orders", headers=customer_headers)
-    order_id = create_order.json()["id"]
+def test_get_order(client, customer_headers, order_id):
     response = client.get(f"/orders/{order_id}", headers=customer_headers)
     assert response.status_code == 200
     assert response.json()["id"] == order_id
 
-def test_get_another_users_order_returns_404(client, product_id, customer_headers, admin_headers):
-    client.post("/cart/items", json={"product_id": product_id, "quantity": 2}, headers=customer_headers)
-    create_order = client.post("/orders", headers=customer_headers)
-    order_id = create_order.json()["id"]
+def test_get_another_users_order_returns_404(client, customer_headers, admin_headers, order_id):
     response = client.get(f"/orders/{order_id}", headers=admin_headers)
     assert response.status_code == 404
     assert response.json()["detail"] == "order not found"
@@ -90,11 +81,8 @@ def test_get_orders_without_token_returns_401(client):
     response = client.get("/orders")
     assert response.status_code == 401
 
-def test_deleted_product_stays_in_order(client, product_id, customer_headers, admin_headers):
-    client.post("/cart/items", json={"product_id": product_id, "quantity": 2}, headers=customer_headers)
-    create_order = client.post("/orders", headers=customer_headers)
+def test_deleted_product_stays_in_order(client, product_id, customer_headers, admin_headers, order_id):
     client.delete(f"/products/{product_id}", headers=admin_headers)
-    order_id = create_order.json()["id"]
     response = client.get(f"/orders/{order_id}", headers=customer_headers)
     assert response.status_code == 200
     assert response.json()["items"][0]["product_id"] is None
