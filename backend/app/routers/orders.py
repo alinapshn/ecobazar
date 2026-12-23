@@ -70,3 +70,13 @@ def get_orders(db: SessionDep, user: CurrentUserDep):
 def get_order(db: SessionDep, user: CurrentUserDep, order_id: int):
     order = get_user_order(db, user.id, order_id)
     return order
+
+@router.post("/{order_id}/pay", response_model=OrderRead)
+def pay_order(db: SessionDep, user: CurrentUserDep, order_id: int):
+    order = get_user_order(db, user.id, order_id)
+    if order.status == "paid":
+        raise HTTPException(status_code=409, detail="order is already paid")
+    order.status = "paid"
+    db.commit()
+    db.refresh(order)
+    return order
