@@ -87,3 +87,27 @@ def test_deleted_product_stays_in_order(client, product_id, customer_headers, ad
     assert response.status_code == 200
     assert response.json()["items"][0]["product_id"] is None
     assert response.json()["items"][0]["product_name"] == "Test Apple"
+
+def test_pay_order(client, customer_headers, order_id):
+    response_pay = client.post(f"/orders/{order_id}/pay", headers=customer_headers)
+    response_get = client.get(f"/orders/{order_id}", headers=customer_headers)
+    assert response_pay.status_code == 200
+    assert response_pay.json()["status"] == "paid"
+    assert response_get.json()["status"] == "paid"
+
+def test_pay_order_twice_returns_409(client, customer_headers, order_id):
+    client.post(f"/orders/{order_id}/pay", headers=customer_headers)
+    response = client.post(f"/orders/{order_id}/pay", headers=customer_headers)
+    assert response.status_code == 409
+    assert response.json()["detail"] == "order is already paid"
+
+def test_pay_another_users_order_returns_404(client, customer_headers, admin_headers, order_id):
+    response_pay = client.post(f"/orders/{order_id}/pay", headers=admin_headers)
+    response_get = client.get(f"/orders/{order_id}", headers=customer_headers)
+    assert response_pay.status_code == 404
+    assert response_pay.json()["detail"] == "order not found"
+    assert response_get.json()["status"] == "new"
+
+def test_pay_order_without_token_returns_401(client, order_id):
+    response = client.post(f"/orders/{order_id}/pay")
+    assert response.status_code == 401
