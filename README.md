@@ -41,10 +41,10 @@ with a real database, so products, cart and orders no longer live in static JSON
 - [x] Frontend loads products and categories from the API, with loading and error states ([#16](https://github.com/alinapshn/ecobazar/issues/16))
 - [x] Shopping cart API — each user has their own cart in the database ([#18](https://github.com/alinapshn/ecobazar/issues/18))
 - [x] Orders API — place an order from the cart and view order history ([#20](https://github.com/alinapshn/ecobazar/issues/20))
+- [x] Mock payment — an order's status changes from `new` to `paid`, no real money or card data ([#22](https://github.com/alinapshn/ecobazar/issues/22))
 
 **Planned**
 
-- [ ] Mock payment for orders
 - [ ] User profile
 - [ ] Connect the frontend cart and login forms to the API
 - [ ] Docker and deployment
@@ -90,7 +90,7 @@ Prices are stored in **cents** (integers) to avoid floating-point errors.
   `first_name`, `last_name`, `phone_number` (unique), `image` — profile fields are optional
 - **cart_items** — `id`, `user_id` → users, `product_id` → products, `quantity`;
   one row per user and product (`UNIQUE (user_id, product_id)`)
-- **orders** — `id`, `user_id` → users, `status` (`new` by default), `total_cents`, `created_at`
+- **orders** — `id`, `user_id` → users, `status` (`new` by default / `paid`), `total_cents`, `created_at`
 - **order_items** — `id`, `order_id` → orders, `product_id` → products (nullable),
   `product_name`, `price_cents`, `quantity` — name and price are copied when the order is placed,
   so the order history does not change when a product is edited or deleted
@@ -164,10 +164,14 @@ another user's order returns `404`.
 | `POST` | `/orders` | place an order from everything in the cart |
 | `GET` | `/orders` | order history, newest first |
 | `GET` | `/orders/{order_id}` | one order with its items |
+| `POST` | `/orders/{order_id}/pay` | mark an order as paid (mock payment) |
 
 Placing an order checks the stock of every item first. If something is missing, the API
 returns `409` and nothing changes. Otherwise, in one transaction, the server calculates the total
 (discount prices included), reduces the stock and empties the cart. An empty cart returns `400`.
+
+The payment is a mock: the request has no body, and the API never receives card data.
+It only changes the order status from `new` to `paid`. Paying for the same order twice returns `409`.
 
 ### Admin access
 
@@ -214,7 +218,7 @@ and removed after it, so your development database is never changed.
 Tests cover the product, auth, cart and order APIs: registration, login,
 expired and invalid tokens, admin-only access to product changes (`401` / `403`),
 stock limits, cart totals, order placement (stock, discounts, "all or nothing"),
-saved order prices and access to another user's cart or orders.
+saved order prices, mock payment and access to another user's cart or orders.
 
 The same tests run automatically on GitHub Actions for every push to `main`
 and every pull request — see the badge at the top.
