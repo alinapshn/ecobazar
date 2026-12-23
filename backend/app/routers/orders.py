@@ -1,4 +1,5 @@
 from fastapi import APIRouter, HTTPException
+from sqlalchemy.orm import Session
 
 from app.database import SessionDep
 from app.models import OrderDB, OrderItemDB, CartItemDB
@@ -6,6 +7,17 @@ from app.schemas import OrderRead
 from app.security import CurrentUserDep
 
 router = APIRouter(prefix="/orders", tags=["orders"])
+
+def get_user_order(db: Session, user_id: int, order_id: int):
+    order = db.query(OrderDB).filter(
+        OrderDB.user_id == user_id,
+        OrderDB.id == order_id
+    ).first()
+
+    if order is None:
+        raise HTTPException(status_code=404, detail="order not found")
+
+    return order
 
 @router.post("", status_code=201, response_model=OrderRead)
 def create_order(db: SessionDep, user: CurrentUserDep):
@@ -56,12 +68,5 @@ def get_orders(db: SessionDep, user: CurrentUserDep):
 
 @router.get("/{order_id}", response_model=OrderRead)
 def get_order(db: SessionDep, user: CurrentUserDep, order_id: int):
-    order = db.query(OrderDB).filter(
-        OrderDB.user_id == user.id,
-        OrderDB.id == order_id
-    ).first()
-
-    if order is None:
-        raise HTTPException(status_code=404, detail="order not found")
-
+    order = get_user_order(db, user.id, order_id)
     return order
