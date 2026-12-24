@@ -42,10 +42,10 @@ with a real database, so products, cart and orders no longer live in static JSON
 - [x] Shopping cart API — each user has their own cart in the database ([#18](https://github.com/alinapshn/ecobazar/issues/18))
 - [x] Orders API — place an order from the cart and view order history ([#20](https://github.com/alinapshn/ecobazar/issues/20))
 - [x] Mock payment — an order's status changes from `new` to `paid`, no real money or card data ([#22](https://github.com/alinapshn/ecobazar/issues/22))
+- [x] User profile — users can edit their own name, phone number and image, `PATCH /auth/me` ([#24](https://github.com/alinapshn/ecobazar/issues/24))
 
 **Planned**
 
-- [ ] User profile
 - [ ] Connect the frontend cart and login forms to the API
 - [ ] Docker and deployment
 
@@ -140,6 +140,15 @@ Viewing products is public. Creating, updating and deleting products
 (`POST`, `PATCH`, `DELETE /products`) requires an **admin** token:
 without a token the API returns `401`, with a customer's token — `403`.
 
+### User profile
+
+`PATCH /auth/me` updates the current user's profile: `first_name`, `last_name`, `phone_number`, `image`.
+
+- Only the fields that were sent are changed; `null` clears a field
+- The phone number must be in the international format, for example `+41791234567` (otherwise `422`)
+- A phone number that belongs to another user returns `409`
+- `email`, `password` and `role` cannot be changed here: these fields are ignored
+
 ### Shopping cart
 
 All cart endpoints require a token. The user is always taken from the token,
@@ -216,7 +225,7 @@ Tests use a separate SQLite database (`test.db`), created empty before each test
 and removed after it, so your development database is never changed.
 
 Tests cover the product, auth, cart and order APIs: registration, login,
-expired and invalid tokens, admin-only access to product changes (`401` / `403`),
+profile editing, expired and invalid tokens, admin-only access to product changes (`401` / `403`),
 stock limits, cart totals, order placement (stock, discounts, "all or nothing"),
 saved order prices, mock payment and access to another user's cart or orders.
 

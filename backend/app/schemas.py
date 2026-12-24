@@ -67,6 +67,12 @@ class UserRead(BaseModel):
     phone_number: str | None
     image: str | None
 
+class UserUpdate(BaseModel):
+    first_name: str | None = Field(min_length=1, max_length=100, default=None)
+    last_name: str | None = Field(min_length=1, max_length=100, default=None)
+    phone_number: str | None = Field(pattern=r"^\+[0-9]{10,15}$", default=None)
+    image: str | None = Field(min_length=1, default=None)
+
 class UserLogin(BaseModel):
     email: EmailStr
     password: str
