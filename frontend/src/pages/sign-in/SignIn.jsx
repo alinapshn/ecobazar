@@ -1,19 +1,23 @@
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
-import { loginUser } from "../../api/auth.js";
+import { useAuth } from "../../context/AuthContext.js";
 import "./signIn.scss";
 
 export function SignIn() {
+  const { login } = useAuth();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
+
+  const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
     try {
-      await loginUser(email, password);
-      console.log("signed in");
+      await login(email, password);
+      navigate("/");
     } catch (err) {
       setError(err.message);
     }
