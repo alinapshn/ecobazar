@@ -2,7 +2,7 @@ from fastapi import APIRouter, HTTPException
 
 from app.database import SessionDep
 from app.models import UserDB
-from app.schemas import UserCreate, UserRead, UserLogin, Token
+from app.schemas import UserCreate, UserRead, UserLogin, Token, UserUpdate
 from app.security import hash_password, verify_password, create_access_token, CurrentUserDep
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -31,4 +31,31 @@ def login_user(db: SessionDep, payload: UserLogin):
 
 @router.get("/me", response_model=UserRead)
 def get_current_user_info(user: CurrentUserDep):
+    return user
+
+@router.patch("/me", response_model=UserRead)
+def update_user(db: SessionDep, payload: UserUpdate, user: CurrentUserDep):
+    data = payload.model_dump(exclude_unset=True)
+    clean_fields = ["first_name", "last_name", "image"]
+
+    for field in clean_fields:
+        if field in data and data[field] is not None:
+            clean_field = data[field].strip()
+            if clean_field == "":
+                clean_field = None
+            data[field] = clean_field
+
+    if "phone_number" in data and data["phone_number"] is not None:
+        not_unique_number = db.query(UserDB).filter(
+            UserDB.phone_number == data["phone_number"],
+            UserDB.id != user.id
+        ).first()
+        if not_unique_number:
+            raise HTTPException(status_code=409, detail="phone number is already used")
+
+    for key, value in data.items():
+        setattr(user, key, value)
+
+    db.commit()
+    db.refresh(user)
     return user
