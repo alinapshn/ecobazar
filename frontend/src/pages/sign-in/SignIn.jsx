@@ -1,14 +1,22 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
+import { loginUser } from "../../api/auth.js";
 import "./signIn.scss";
 
 export function SignIn() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [error, setError] = useState(null);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    console.log(email);
+    setError(null);
+    try {
+      await loginUser(email, password);
+      console.log("signed in");
+    } catch (err) {
+      setError(err.message);
+    }
   };
 
   return (
@@ -45,6 +53,7 @@ export function SignIn() {
                 <p>Forget Password</p>
               </Link>
             </div>
+            {error && <p>{error}</p>}
             <button className="button">Login</button>
           </form>
 
