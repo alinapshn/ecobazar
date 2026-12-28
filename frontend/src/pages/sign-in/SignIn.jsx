@@ -1,6 +1,7 @@
 import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "../../context/AuthContext.js";
+import { ErrorMessage } from "../../components/ErrorMessage.jsx";
 import "./signIn.scss";
 
 export function SignIn() {
@@ -57,7 +58,7 @@ export function SignIn() {
                 <p>Forget Password</p>
               </Link>
             </div>
-            {error && <p>{error}</p>}
+            {error && <ErrorMessage text={error} />}
             <button className="button">Login</button>
           </form>
 

@@ -2,6 +2,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { useAuth } from "../../context/AuthContext.js";
 import { registerUser } from "../../api/auth.js";
+import { ErrorMessage } from "../../components/ErrorMessage.jsx";
 import "./signUp.scss";
 
 export function SignUp() {
@@ -73,7 +74,7 @@ export function SignUp() {
               <p>Accept all terms & Conditions</p>
             </div>
 
-            {error && <p>{error}</p>}
+            {error && <ErrorMessage text={error} />}
             <button className="button">Create Account</button>
           </form>
 
