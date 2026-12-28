@@ -1,6 +1,6 @@
 import { Link } from "react-router-dom";
 import TagIcon from "../../assets/img/blog/icons/tag.svg";
-import UserIcon from "../../assets/img/blog/icons/user.svg";
+import UserIcon from "../../assets/img/icons/user.svg";
 import CommentIcon from "../../assets/img/blog/icons/comment.svg";
 import GreenArrowIcon from "../../assets/img/icons/arrow-right-green.svg";
 import "./blogCard.scss";
