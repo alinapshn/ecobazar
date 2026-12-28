@@ -22,6 +22,7 @@ import { NotFoundPage } from "./pages/not-found/NotFoundPage";
 import { Subscribe } from "./components/Subscribe";
 import { Footer } from "./components/Footer";
 import { Breadcrumbs } from "./components/Breadcrumbs";
+import { BackToTop } from "./components/BackToTop.jsx";
 import "./App.scss";
 
 function App() {
@@ -56,6 +57,7 @@ function App() {
               </main>
               <Subscribe />
               <Footer />
+              <BackToTop />
             </ModalProvider>
           </WishlistProvider>
         </CartProvider>
