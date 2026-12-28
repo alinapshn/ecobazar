@@ -11,3 +11,13 @@ export async function loginUser(email, password) {
   }
   return response.json();
 }
+
+export async function fetchCurrentUser(token) {
+  const response = await fetch(`${API_URL}/auth/me`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  if (!response.ok) {
+    throw new Error("failed to load user");
+  }
+  return response.json();
+}
