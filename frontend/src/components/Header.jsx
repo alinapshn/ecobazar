@@ -15,7 +15,9 @@ import "./header.scss";
 
 export function Header() {
   const { cart } = useCart();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
+
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
 
   const cartCount = cart.length;
 
@@ -29,6 +31,11 @@ export function Header() {
   const handleCloseCart = useCallback(() => {
     setIsCartWindowOpen(false);
   }, []);
+
+  const handleLogout = () => {
+    logout();
+    setIsMenuOpen(false);
+  };
 
   return (
     <>
@@ -49,7 +56,10 @@ export function Header() {
               </button>
               <div className="header__user-auth">
                 {user ? (
-                  <button className="header__avatar">
+                  <button
+                    className="header__avatar"
+                    onClick={() => setIsMenuOpen(!isMenuOpen)}
+                  >
                     <img src={user.image || UserIcon} alt="" />
                   </button>
                 ) : (
@@ -61,6 +71,11 @@ export function Header() {
                       Sign Up
                     </NavLink>
                   </>
+                )}
+                {isMenuOpen && (
+                  <div className="header__menu">
+                    <button onClick={handleLogout}>Log out</button>
+                  </div>
                 )}
               </div>
             </div>
