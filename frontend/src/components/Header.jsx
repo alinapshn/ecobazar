@@ -3,16 +3,19 @@ import { useState, useCallback } from "react";
 import { CartWindow } from "../pages/cart-window/CartWindow";
 import { useCart } from "../context/CartContext";
 import { formatCurrency } from "../utils/money";
+import { useAuth } from "../context/AuthContext.js";
 import LogoIcon from "../assets/img/icons/logo.svg";
 import SearchIcon from "../assets/img/icons/search.svg";
 import FavoritesIcon from "../assets/img/icons/favorites.svg";
 import CartIcon from "../assets/img/icons/cart.svg";
 import ArrowDownIcon from "../assets/img/icons/arrow-down.svg";
 import PhoneIcon from "../assets/img/icons/phone.svg";
+import UserIcon from "../assets/img/icons/user.svg";
 import "./header.scss";
 
 export function Header() {
   const { cart } = useCart();
+  const { user } = useAuth();
 
   const cartCount = cart.length;
 
@@ -45,13 +48,20 @@ export function Header() {
                 USD <img src={ArrowDownIcon} />
               </button>
               <div className="header__user-auth">
-                <NavLink to="/signIn" className="header__link">
-                  Sign In /
-                </NavLink>
-
-                <NavLink to="/signUp" className="header__link">
-                  Sign Up
-                </NavLink>
+                {user ? (
+                  <button className="header__avatar">
+                    <img src={user.image || UserIcon} alt="" />
+                  </button>
+                ) : (
+                  <>
+                    <NavLink to="/signIn" className="header__link">
+                      Sign In /
+                    </NavLink>
+                    <NavLink to="/signUp" className="header__link">
+                      Sign Up
+                    </NavLink>
+                  </>
+                )}
               </div>
             </div>
           </div>
