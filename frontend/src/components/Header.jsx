@@ -8,7 +8,7 @@ import LogoIcon from "../assets/img/icons/logo.svg";
 import SearchIcon from "../assets/img/icons/search.svg";
 import FavoritesIcon from "../assets/img/icons/favorites.svg";
 import CartIcon from "../assets/img/icons/cart.svg";
-import ArrowDownIcon from "../assets/img/icons/arrow-down.svg";
+import AccountIcon from "../assets/img/icons/account.svg";
 import PhoneIcon from "../assets/img/icons/phone.svg";
 import UserIcon from "../assets/img/icons/user.svg";
 import "./header.scss";
@@ -40,48 +40,6 @@ export function Header() {
   return (
     <>
       <header className="header">
-        <div className="header__top">
-          <div className="header__wrapper container">
-            <div className="header__top-location">
-              <img src="./img/icons/map-pin.svg" alt="" />
-              <p>Store Location: Lincoln- 344, Illinois, Chicago, USA</p>
-            </div>
-
-            <div className="header__user">
-              <button className="header__user-lang">
-                Eng <img src={ArrowDownIcon} />
-              </button>
-              <button className="header__user-currency">
-                USD <img src={ArrowDownIcon} />
-              </button>
-              <div className="header__user-auth">
-                {user ? (
-                  <button
-                    className="header__avatar"
-                    onClick={() => setIsMenuOpen(!isMenuOpen)}
-                  >
-                    <img src={user.image || UserIcon} alt="" />
-                  </button>
-                ) : (
-                  <>
-                    <NavLink to="/signIn" className="header__link">
-                      Sign In /
-                    </NavLink>
-                    <NavLink to="/signUp" className="header__link">
-                      Sign Up
-                    </NavLink>
-                  </>
-                )}
-                {isMenuOpen && (
-                  <div className="header__menu">
-                    <button onClick={handleLogout}>Log out</button>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-
         <div className="header__middle">
           <div className="header__wrapper container">
             <NavLink to="/" className="header__middle-logo">
@@ -98,7 +56,7 @@ export function Header() {
             </div>
 
             <div className="header__middle-buttons">
-              <NavLink to="/wishlist" className="header__middle-fav">
+              <NavLink to="/wishlist">
                 <img src={FavoritesIcon} />
               </NavLink>
 
@@ -118,6 +76,26 @@ export function Header() {
                   <p>{formatCurrency(cartTotalCents)}</p>
                 </div>
               </button>
+
+              <div className="header__user-auth">
+                {user ? (
+                  <button
+                    className="header__avatar"
+                    onClick={() => setIsMenuOpen(!isMenuOpen)}
+                  >
+                    <img src={user.image || UserIcon} alt="" />
+                  </button>
+                ) : (
+                  <NavLink to="/signIn">
+                    <img src={AccountIcon} alt="Sign in" />
+                  </NavLink>
+                )}
+                {isMenuOpen && (
+                  <div className="header__menu">
+                    <button onClick={handleLogout}>Log out</button>
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -135,11 +113,6 @@ export function Header() {
                   <NavLink to="/shop" className="header__list-item">
                     Shop
                   </NavLink>
-                </li>
-                <li>
-                  <a href="" className="header__list-item">
-                    Pages <img src={ArrowDownIcon} />
-                  </a>
                 </li>
                 <li>
                   <NavLink to="/blog" className="header__list-item">
