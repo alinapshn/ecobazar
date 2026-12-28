@@ -21,3 +21,20 @@ export async function fetchCurrentUser(token) {
   }
   return response.json();
 }
+
+export async function registerUser(email, password) {
+  const response = await fetch(`${API_URL}/auth/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ email, password }),
+  });
+
+  if (response.status === 409) {
+    throw new Error("user with this email already exists");
+  }
+
+  if (!response.ok) {
+    throw new Error("failed to register user");
+  }
+  return response.json();
+}
