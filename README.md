@@ -44,6 +44,7 @@ with a real database, so products, cart and orders no longer live in static JSON
 - [x] Mock payment — an order's status changes from `new` to `paid`, no real money or card data ([#22](https://github.com/alinapshn/ecobazar/issues/22))
 - [x] User profile — users can edit their own name, phone number and image, `PATCH /auth/me` ([#24](https://github.com/alinapshn/ecobazar/issues/24))
 - [x] Sign up, sign in and log out on the website, with an avatar menu in the header ([#26](https://github.com/alinapshn/ecobazar/issues/26))
+- [x] Simpler header that stays visible while scrolling, and a "Back to top" button ([#28](https://github.com/alinapshn/ecobazar/issues/28))
 
 **Planned**
 
