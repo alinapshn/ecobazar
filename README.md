@@ -43,10 +43,12 @@ with a real database, so products, cart and orders no longer live in static JSON
 - [x] Orders API — place an order from the cart and view order history ([#20](https://github.com/alinapshn/ecobazar/issues/20))
 - [x] Mock payment — an order's status changes from `new` to `paid`, no real money or card data ([#22](https://github.com/alinapshn/ecobazar/issues/22))
 - [x] User profile — users can edit their own name, phone number and image, `PATCH /auth/me` ([#24](https://github.com/alinapshn/ecobazar/issues/24))
+- [x] Sign up, sign in and log out on the website, with an avatar menu in the header ([#26](https://github.com/alinapshn/ecobazar/issues/26))
 
 **Planned**
 
-- [ ] Connect the frontend cart and login forms to the API
+- [ ] Connect the frontend cart and orders to the API
+- [ ] Profile page on the website
 - [ ] Docker and deployment
 
 ## Project Structure
@@ -73,7 +75,7 @@ with a real database, so products, cart and orders no longer live in static JSON
     ├── src/
     │   ├── api/            # requests to the backend API
     │   ├── components/     # shared components
-    │   ├── context/        # shared state (products, cart, wishlist, modal)
+    │   ├── context/        # shared state (auth, products, cart, wishlist, modal)
     │   └── pages/
     └── .env.example        # environment variables template
 ```
@@ -207,6 +209,10 @@ Open http://localhost:5173
 
 The backend must be running too (in a second terminal), because products and categories
 come from the API. Without it the shop shows an error message instead of products.
+
+**Signing in.** `AuthProvider` keeps the access token and the current user. The token is saved in
+`localStorage`, so the user stays signed in after a page reload. When the token expires,
+the user is signed out and has to sign in again. New users are signed in right after sign up.
 
 | Variable | Purpose |
 | :--- | :--- |
