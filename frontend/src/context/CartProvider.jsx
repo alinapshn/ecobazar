@@ -75,6 +75,11 @@ export function CartProvider({ children }) {
     if (isNaN(quantity) || quantity < 1) return;
 
     if (!token) {
+      if (quantity > product.stock) {
+        setError("not enough stock");
+        return;
+      }
+
       setGuestCart((prevCart) =>
         prevCart.map((item) =>
           item.id === product.id ? { ...item, quantity } : item,
@@ -93,6 +98,14 @@ export function CartProvider({ children }) {
 
   const addToCart = async (product, amount = 1) => {
     if (!token) {
+      const inCart = guestCart.find((item) => item.id === product.id);
+      const currentQuantity = inCart ? inCart.quantity : 0;
+
+      if (currentQuantity + amount > product.stock) {
+        setError("not enough stock");
+        return;
+      }
+
       setGuestCart((prevCart) => {
         const isExist = prevCart.find((item) => item.id === product.id);
 
