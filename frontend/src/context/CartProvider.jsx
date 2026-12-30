@@ -103,7 +103,7 @@ export function CartProvider({ children }) {
 
       if (currentQuantity + amount > product.stock) {
         setError("not enough stock");
-        return;
+        return false;
       }
 
       setGuestCart((prevCart) => {
@@ -119,14 +119,16 @@ export function CartProvider({ children }) {
 
         return [...prevCart, { ...product, quantity: amount }];
       });
-      return;
+      return true;
     }
 
     try {
       await addCartItem(token, product.id, amount);
       await refreshCart();
+      return true;
     } catch (err) {
       setError(err.message);
+      return false;
     }
   };
 
