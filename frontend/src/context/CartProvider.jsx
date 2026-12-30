@@ -23,6 +23,18 @@ export function CartProvider({ children }) {
     if (!token) return;
 
     async function loadCart() {
+      for (const item of guestCart) {
+        try {
+          await addCartItem(token, item.id, item.quantity);
+        } catch (err) {
+          console.error(err.message);
+        }
+      }
+
+      if (guestCart.length > 0) {
+        setGuestCart([]);
+      }
+
       try {
         const data = await fetchCart(token);
         setServerCart(data.items.map((i) => mapCartItem(i)));
@@ -32,7 +44,7 @@ export function CartProvider({ children }) {
     }
 
     loadCart();
-  }, [token]);
+  }, [token, guestCart]);
 
   useEffect(() => {
     localStorage.setItem("cartItem", JSON.stringify(guestCart));
