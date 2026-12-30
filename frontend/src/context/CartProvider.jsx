@@ -7,13 +7,17 @@ import {
   deleteCartItem,
   updateCartItem,
 } from "../api/cart.js";
+import { ErrorMessage } from "../components/ErrorMessage.jsx";
 import { CartContext } from "./CartContext";
+import "./cartNotice.scss";
 
 export function CartProvider({ children }) {
   const [guestCart, setGuestCart] = useState(() => {
     const saved = localStorage.getItem("cartItem");
     return saved ? JSON.parse(saved) : [];
   });
+
+  const [error, setError] = useState(null);
 
   const [serverCart, setServerCart] = useState([]);
 
@@ -27,7 +31,7 @@ export function CartProvider({ children }) {
         try {
           await addCartItem(token, item.id, item.quantity);
         } catch (err) {
-          console.error(err.message);
+          setError(err.message);
         }
       }
 
@@ -49,6 +53,16 @@ export function CartProvider({ children }) {
   useEffect(() => {
     localStorage.setItem("cartItem", JSON.stringify(guestCart));
   }, [guestCart]);
+
+  useEffect(() => {
+    if (!error) return;
+
+    const timer = setTimeout(() => {
+      setError(null);
+    }, 3000);
+
+    return () => clearTimeout(timer);
+  }, [error]);
 
   const refreshCart = async () => {
     const data = await fetchCart(token);
@@ -73,7 +87,7 @@ export function CartProvider({ children }) {
       await updateCartItem(token, product.id, quantity);
       await refreshCart();
     } catch (err) {
-      console.error(err.message);
+      setError(err.message);
     }
   };
 
@@ -99,7 +113,7 @@ export function CartProvider({ children }) {
       await addCartItem(token, product.id, amount);
       await refreshCart();
     } catch (err) {
-      console.error(err.message);
+      setError(err.message);
     }
   };
 
@@ -125,7 +139,7 @@ export function CartProvider({ children }) {
       await deleteCartItem(token, product.id);
       await refreshCart();
     } catch (err) {
-      console.error(err.message);
+      setError(err.message);
     }
   };
 
@@ -143,6 +157,11 @@ export function CartProvider({ children }) {
       }}
     >
       {children}
+      {error && (
+        <div className="cart-notice" key={error}>
+          <ErrorMessage text={error} />
+        </div>
+      )}
     </CartContext.Provider>
   );
 }
