@@ -1,6 +1,11 @@
 import { useState, useEffect } from "react";
 import { useAuth } from "./AuthContext.js";
-import { fetchCart, mapCartItem } from "../api/cart.js";
+import {
+  fetchCart,
+  mapCartItem,
+  addCartItem,
+  deleteCartItem,
+} from "../api/cart.js";
 import { CartContext } from "./CartContext";
 
 export function CartProvider({ children }) {
@@ -32,20 +37,35 @@ export function CartProvider({ children }) {
     localStorage.setItem("cartItem", JSON.stringify(guestCart));
   }, [guestCart]);
 
-  const addToCart = (product, amount = 1) => {
-    setGuestCart((prevCart) => {
-      const isExist = prevCart.find((item) => item.id === product.id);
+  const refreshCart = async () => {
+    const data = await fetchCart(token);
+    setServerCart(data.items.map((i) => mapCartItem(i)));
+  };
 
-      if (isExist) {
-        return prevCart.map((item) =>
-          item.id === product.id
-            ? { ...item, quantity: item.quantity + amount }
-            : item,
-        );
-      }
+  const addToCart = async (product, amount = 1) => {
+    if (!token) {
+      setGuestCart((prevCart) => {
+        const isExist = prevCart.find((item) => item.id === product.id);
 
-      return [...prevCart, { ...product, quantity: amount }];
-    });
+        if (isExist) {
+          return prevCart.map((item) =>
+            item.id === product.id
+              ? { ...item, quantity: item.quantity + amount }
+              : item,
+          );
+        }
+
+        return [...prevCart, { ...product, quantity: amount }];
+      });
+      return;
+    }
+
+    try {
+      await addCartItem(token, product.id, amount);
+      await refreshCart();
+    } catch (err) {
+      console.error(err.message);
+    }
   };
 
   const increaseQuantity = (product) => {
@@ -68,10 +88,20 @@ export function CartProvider({ children }) {
     });
   };
 
-  const removeFromCart = (product) => {
-    setGuestCart((prevCart) =>
-      prevCart.filter((item) => item.id !== product.id),
-    );
+  const removeFromCart = async (product) => {
+    if (!token) {
+      setGuestCart((prevCart) =>
+        prevCart.filter((item) => item.id !== product.id),
+      );
+      return;
+    }
+
+    try {
+      await deleteCartItem(token, product.id);
+      await refreshCart();
+    } catch (err) {
+      console.error(err.message);
+    }
   };
 
   const updateQuantity = (product, newQuantity) => {
