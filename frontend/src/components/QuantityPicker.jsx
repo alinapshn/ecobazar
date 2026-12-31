@@ -30,6 +30,8 @@ export function QuantityPicker({ quantity, onIncrease, onDecrease, onChange }) {
     ) {
       setInputValue(1);
       onChange(1);
+    } else {
+      setInputValue(quantity);
     }
   };
 

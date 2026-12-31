@@ -37,10 +37,10 @@ export function ProductDetailContent({ product, onClose, isModal = false }) {
     return () => clearTimeout(timer);
   }, [isAdded]);
 
-  const handleAddToCartClick = (e) => {
+  const handleAddToCartClick = async (e) => {
     e.preventDefault();
-    addToCart(product, localQuantity);
-    setIsAdded(true);
+    const added = await addToCart(product, localQuantity);
+    setIsAdded(added);
   };
 
   return (

@@ -53,7 +53,7 @@ export function CartWindow({ isOpen, onClose }) {
       >
         <div className="cart-window__wrapper">
           <div className="cart-window__header">
-            <p>Shopping Card ({cart.length})</p>
+            <p>Shopping Cart ({cart.length})</p>
             <button onClick={onClose}>
               <img src={CloseSquareIcon} />
             </button>
@@ -62,7 +62,10 @@ export function CartWindow({ isOpen, onClose }) {
           <div className="cart-window__products">
             {cart.map((item) => (
               <div key={item.id} className="cart-window__item">
-                <img className="cart-window__item-image" src={item.image} />
+                <img
+                  className="cart-window__item-image"
+                  src={`/${item.image}`}
+                />
 
                 <div className="cart-window__item-info">
                   <p className="cart-window__item-name">{item.name}</p>
@@ -99,7 +102,11 @@ export function CartWindow({ isOpen, onClose }) {
               <Link to="/checkout" className="button" onClick={onClose}>
                 Checkout
               </Link>
-              <Link to="/cart" className="button button--light-green" onClick={onClose}>
+              <Link
+                to="/cart"
+                className="button button--light-green"
+                onClick={onClose}
+              >
                 Go To Cart
               </Link>
             </div>

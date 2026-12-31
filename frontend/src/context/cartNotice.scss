@@ -1,0 +1,25 @@
+.cart-notice {
+  position: fixed;
+  top: 176px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1100;
+  background-color: $white;
+  border-radius: 8px;
+  animation: cart-notice 3s forwards;
+
+  @keyframes cart-notice {
+    0% {
+      opacity: 0;
+    }
+    10% {
+      opacity: 1;
+    }
+    90% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+    }
+  }
+}

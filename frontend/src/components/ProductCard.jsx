@@ -34,10 +34,10 @@ export function ProductCard({ product, variant }) {
     return () => clearTimeout(timer);
   }, [isAdded]);
 
-  const handleAddToCartClick = (e) => {
+  const handleAddToCartClick = async (e) => {
     e.preventDefault();
-    addToCart(product);
-    setIsAdded(true);
+    const added = await addToCart(product);
+    setIsAdded(added);
   };
 
   return (

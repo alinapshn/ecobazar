@@ -45,10 +45,11 @@ with a real database, so products, cart and orders no longer live in static JSON
 - [x] User profile — users can edit their own name, phone number and image, `PATCH /auth/me` ([#24](https://github.com/alinapshn/ecobazar/issues/24))
 - [x] Sign up, sign in and log out on the website, with an avatar menu in the header ([#26](https://github.com/alinapshn/ecobazar/issues/26))
 - [x] Simpler header that stays visible while scrolling, and a "Back to top" button ([#28](https://github.com/alinapshn/ecobazar/issues/28))
+- [x] The website cart uses the API: the same cart on every device, and a guest cart that moves to the account after sign in ([#31](https://github.com/alinapshn/ecobazar/issues/31))
 
 **Planned**
 
-- [ ] Connect the frontend cart and orders to the API
+- [ ] Checkout and order history on the website
 - [ ] Profile page on the website
 - [ ] Docker and deployment
 
@@ -214,6 +215,10 @@ come from the API. Without it the shop shows an error message instead of product
 **Signing in.** `AuthProvider` keeps the access token and the current user. The token is saved in
 `localStorage`, so the user stays signed in after a page reload. When the token expires,
 the user is signed out and has to sign in again. New users are signed in right after sign up.
+
+**Cart.** A guest cart is saved in `localStorage`. A signed-in user's cart is on the server.
+After sign in the guest products are added to the cart in the account (quantities are summed),
+and the guest cart is cleared. If there is not enough stock, a message is shown under the header.
 
 | Variable | Purpose |
 | :--- | :--- |
