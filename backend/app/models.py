@@ -63,3 +63,14 @@ class OrderItemDB(Base):
     product_name = Column(String, nullable=False)
     price_cents = Column(Integer, nullable=False)
     quantity = Column(Integer, nullable=False)
+
+class AddressDB(Base):
+    __tablename__ = "addresses"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    first_name = Column(String, nullable=False)
+    last_name = Column(String, nullable=False)
+    street = Column(String, nullable=False)
+    zip_code = Column(String, nullable=False)
+    city = Column(String, nullable=False)
+    phone_number = Column(String, nullable=False)
