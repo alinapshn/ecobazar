@@ -46,9 +46,11 @@ with a real database, so products, cart and orders no longer live in static JSON
 - [x] Sign up, sign in and log out on the website, with an avatar menu in the header ([#26](https://github.com/alinapshn/ecobazar/issues/26))
 - [x] Simpler header that stays visible while scrolling, and a "Back to top" button ([#28](https://github.com/alinapshn/ecobazar/issues/28))
 - [x] The website cart uses the API: the same cart on every device, and a guest cart that moves to the account after sign in ([#31](https://github.com/alinapshn/ecobazar/issues/31))
+- [x] Addresses API — users can save several delivery addresses ([#35](https://github.com/alinapshn/ecobazar/issues/35))
 
 **Planned**
 
+- [ ] Delivery address saved in every order ([#36](https://github.com/alinapshn/ecobazar/issues/36))
 - [ ] Checkout and order history on the website
 - [ ] Profile page on the website
 - [ ] Docker and deployment
@@ -62,11 +64,11 @@ with a real database, so products, cart and orders no longer live in static JSON
 │   ├── app/
 │   │   ├── main.py         # FastAPI app
 │   │   ├── database.py     # engine, session, get_db
-│   │   ├── models.py       # SQLAlchemy models (CategoryDB, ProductDB, UserDB, CartItemDB, OrderDB, OrderItemDB)
+│   │   ├── models.py       # SQLAlchemy models (CategoryDB, ProductDB, UserDB, CartItemDB, OrderDB, OrderItemDB, AddressDB)
 │   │   ├── schemas.py      # Pydantic schemas (request / response)
 │   │   ├── security.py     # password hashing, JWT, current user and admin dependencies
 │   │   ├── create_admin.py # command-line script: make a user an admin
-│   │   └── routers/        # API endpoints (products, categories, auth, cart, orders)
+│   │   └── routers/        # API endpoints (products, categories, auth, cart, orders, addresses)
 │   ├── alembic/            # database migrations
 │   ├── scripts/seed.py     # fills the database with products from JSON
 │   ├── tests/              # pytest tests and fixtures (conftest.py)
@@ -98,9 +100,12 @@ Prices are stored in **cents** (integers) to avoid floating-point errors.
 - **order_items** — `id`, `order_id` → orders, `product_id` → products (nullable),
   `product_name`, `price_cents`, `quantity` — name and price are copied when the order is placed,
   so the order history does not change when a product is edited or deleted
+- **addresses** — `id`, `user_id` → users, `first_name`, `last_name`, `street`, `zip_code`, `city`, `phone_number`;
+  a user can have several addresses
 
 A category cannot be deleted while it still has products (`ON DELETE RESTRICT`).
 Cart items are deleted together with their user or product (`ON DELETE CASCADE`).
+Addresses are deleted together with their user (`CASCADE`).
 A user with orders cannot be deleted (`ON DELETE RESTRICT`); order items are deleted with their order (`CASCADE`);
 if a product is deleted, its order items stay and only `product_id` becomes empty (`ON DELETE SET NULL`).
 SQLite does not check foreign keys by default, so `database.py` turns this on for every connection.
@@ -186,6 +191,22 @@ returns `409` and nothing changes. Otherwise, in one transaction, the server cal
 The payment is a mock: the request has no body, and the API never receives card data.
 It only changes the order status from `new` to `paid`. Paying for the same order twice returns `409`.
 
+### Addresses
+
+All address endpoints require a token. Users see and change only their own addresses:
+another user's address returns `404`.
+
+| Method | Path | Action |
+| :--- | :--- | :--- |
+| `GET` | `/addresses` | all saved addresses of the current user |
+| `POST` | `/addresses` | add an address |
+| `PATCH` | `/addresses/{address_id}` | change only the fields that were sent |
+| `DELETE` | `/addresses/{address_id}` | delete an address |
+
+The shop delivers only within Switzerland, so `zip_code` has four digits and does not start with `0`.
+The phone number must be in the international format, for example `+41791234567`.
+All fields are required: empty values, spaces only and `null` return `422`.
+
 ### Admin access
 
 Registration always creates a `customer`, so there is no way to become an admin through the API.
@@ -236,10 +257,10 @@ pytest
 Tests use a separate SQLite database (`test.db`), created empty before each test
 and removed after it, so your development database is never changed.
 
-Tests cover the product, auth, cart and order APIs: registration, login,
+Tests cover the product, auth, cart, order and address APIs: registration, login,
 profile editing, expired and invalid tokens, admin-only access to product changes (`401` / `403`),
 stock limits, cart totals, order placement (stock, discounts, "all or nothing"),
-saved order prices, mock payment and access to another user's cart or orders.
+saved order prices, mock payment and access to another user's cart, orders or addresses.
 
 The same tests run automatically on GitHub Actions for every push to `main`
 and every pull request — see the badge at the top.

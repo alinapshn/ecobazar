@@ -114,3 +114,34 @@ class OrderRead(BaseModel):
     total_cents: int
     created_at: datetime
     items: list[OrderItemRead]
+
+class AddressCreate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    first_name: str = Field(min_length=1, max_length=100)
+    last_name: str = Field(min_length=1, max_length=100)
+    street: str = Field(min_length=1, max_length=100)
+    zip_code: str = Field(pattern=r"^[1-9][0-9]{3}$")
+    city: str = Field(min_length=1, max_length=100)
+    phone_number: str = Field(pattern=r"^\+[0-9]{10,15}$")
+
+class AddressRead(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    first_name: str
+    last_name: str
+    street: str
+    zip_code: str
+    city: str
+    phone_number: str
+
+class AddressUpdate(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True)
+
+    first_name: str = Field(min_length=1, max_length=100, default=None)
+    last_name: str = Field(min_length=1, max_length=100, default=None)
+    street: str = Field(min_length=1, max_length=100, default=None)
+    zip_code: str = Field(pattern=r"^[1-9][0-9]{3}$", default=None)
+    city: str = Field(min_length=1, max_length=100, default=None)
+    phone_number: str = Field(pattern=r"^\+[0-9]{10,15}$", default=None)

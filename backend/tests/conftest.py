@@ -103,3 +103,16 @@ def order_id(client, product_id, customer_headers):
     client.post("/cart/items", json={"product_id": product_id, "quantity": 2}, headers=customer_headers)
     create_order = client.post("/orders", headers=customer_headers)
     return create_order.json()["id"]
+
+@pytest.fixture
+def address_id(client, customer_headers):
+    address = {
+        "first_name": "Anna",
+        "last_name": "Muster",
+        "street": "Teststrasse 1",
+        "zip_code": "3000",
+        "city": "Bern",
+        "phone_number": "+41000000000"
+    }
+    response = client.post("/addresses", json=address, headers=customer_headers)
+    return response.json()["id"]
