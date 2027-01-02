@@ -53,6 +53,13 @@ class OrderDB(Base):
     total_cents = Column(Integer, nullable=False)
     created_at = Column(DateTime, nullable=False, server_default=func.now())
 
+    first_name = Column(String, nullable=False)
+    last_name = Column(String, nullable=False)
+    street = Column(String, nullable=False)
+    zip_code = Column(String, nullable=False)
+    city = Column(String, nullable=False)
+    phone_number = Column(String, nullable=False)
+
     items = relationship("OrderItemDB")
 
 class OrderItemDB(Base):
