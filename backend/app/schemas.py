@@ -106,6 +106,9 @@ class OrderItemRead(BaseModel):
     price_cents: int
     quantity: int
 
+class OrderCreate(BaseModel):
+    address_id: int = Field(gt=0)
+
 class OrderRead(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -114,6 +117,12 @@ class OrderRead(BaseModel):
     total_cents: int
     created_at: datetime
     items: list[OrderItemRead]
+    first_name: str
+    last_name: str
+    street: str
+    zip_code: str
+    city: str
+    phone_number: str
 
 class AddressCreate(BaseModel):
     model_config = ConfigDict(str_strip_whitespace=True)
