@@ -3,8 +3,9 @@ from sqlalchemy.orm import Session
 
 from app.database import SessionDep
 from app.models import OrderDB, OrderItemDB, CartItemDB
-from app.schemas import OrderRead
+from app.schemas import OrderRead, OrderCreate
 from app.security import CurrentUserDep
+from app.routers.addresses import get_user_address
 
 router = APIRouter(prefix="/orders", tags=["orders"])
 
@@ -20,8 +21,9 @@ def get_user_order(db: Session, user_id: int, order_id: int):
     return order
 
 @router.post("", status_code=201, response_model=OrderRead)
-def create_order(db: SessionDep, user: CurrentUserDep):
+def create_order(db: SessionDep, user: CurrentUserDep, payload: OrderCreate):
     cart = db.query(CartItemDB).filter(CartItemDB.user_id == user.id).all()
+    address = get_user_address(db, user.id, payload.address_id)
     if not cart:
         raise HTTPException(status_code=400, detail="cart is empty")
 
@@ -53,6 +55,12 @@ def create_order(db: SessionDep, user: CurrentUserDep):
         user_id=user.id,
         total_cents=total_cents,
         items=order_items,
+        first_name=address.first_name,
+        last_name=address.last_name,
+        street=address.street,
+        zip_code=address.zip_code,
+        city=address.city,
+        phone_number=address.phone_number,
     )
 
     db.add(new_order)
