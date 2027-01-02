@@ -8,6 +8,7 @@ def test_create_order(client, product_id, customer_headers, address_id):
     assert response_order.json()["items"][0]["product_name"] == "Test Apple"
     assert response_order.json()["items"][0]["price_cents"] == 299
     assert response_order.json()["items"][0]["quantity"] == 2
+    assert response_order.json()["city"] == "Bern"
 
 def test_create_order_without_token_returns_401(client):
     response = client.post("/orders")
@@ -111,3 +112,19 @@ def test_pay_another_users_order_returns_404(client, customer_headers, admin_hea
 def test_pay_order_without_token_returns_401(client, order_id):
     response = client.post(f"/orders/{order_id}/pay")
     assert response.status_code == 401
+
+def test_create_order_without_address_returns_422(client, customer_headers):
+    response = client.post("/orders", json={}, headers=customer_headers)
+    assert response.status_code == 422
+
+def test_create_order_with_another_users_address_returns_404(client, product_id, address_id, customer_headers, admin_headers):
+    client.post("/cart/items", json={"product_id": product_id, "quantity": 2}, headers=admin_headers)
+    response_order = client.post("/orders", json={"address_id": address_id}, headers=admin_headers)
+    response_cart = client.get("/cart", headers=admin_headers)
+    assert response_order.status_code == 404
+    assert len(response_cart.json()["items"]) == 1
+
+def test_order_keeps_address_after_address_change(client, order_id, address_id, customer_headers):
+    client.patch(f"/addresses/{address_id}", json={"city": "Muenchen"}, headers=customer_headers)
+    response = client.get(f"/orders/{order_id}", headers=customer_headers)
+    assert response.json()["city"] == "Bern"
