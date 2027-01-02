@@ -47,10 +47,10 @@ with a real database, so products, cart and orders no longer live in static JSON
 - [x] Simpler header that stays visible while scrolling, and a "Back to top" button ([#28](https://github.com/alinapshn/ecobazar/issues/28))
 - [x] The website cart uses the API: the same cart on every device, and a guest cart that moves to the account after sign in ([#31](https://github.com/alinapshn/ecobazar/issues/31))
 - [x] Addresses API — users can save several delivery addresses ([#35](https://github.com/alinapshn/ecobazar/issues/35))
+- [x] Delivery address in orders — the address is copied into the order, so it never changes later ([#36](https://github.com/alinapshn/ecobazar/issues/36))
 
 **Planned**
 
-- [ ] Delivery address saved in every order ([#36](https://github.com/alinapshn/ecobazar/issues/36))
 - [ ] Checkout and order history on the website
 - [ ] Profile page on the website
 - [ ] Docker and deployment
@@ -96,7 +96,8 @@ Prices are stored in **cents** (integers) to avoid floating-point errors.
   `first_name`, `last_name`, `phone_number` (unique), `image` — profile fields are optional
 - **cart_items** — `id`, `user_id` → users, `product_id` → products, `quantity`;
   one row per user and product (`UNIQUE (user_id, product_id)`)
-- **orders** — `id`, `user_id` → users, `status` (`new` by default / `paid`), `total_cents`, `created_at`
+- **orders** — `id`, `user_id` → users, `status` (`new` by default / `paid`), `total_cents`, `created_at`,
+  `first_name`, `last_name`, `street`, `zip_code`, `city`, `phone_number` — the delivery address, copied when the order is placed
 - **order_items** — `id`, `order_id` → orders, `product_id` → products (nullable),
   `product_name`, `price_cents`, `quantity` — name and price are copied when the order is placed,
   so the order history does not change when a product is edited or deleted
@@ -179,7 +180,7 @@ another user's order returns `404`.
 
 | Method | Path | Action |
 | :--- | :--- | :--- |
-| `POST` | `/orders` | place an order from everything in the cart |
+| `POST` | `/orders` | place an order from everything in the cart, body: `{"address_id": 1}` |
 | `GET` | `/orders` | order history, newest first |
 | `GET` | `/orders/{order_id}` | one order with its items |
 | `POST` | `/orders/{order_id}/pay` | mark an order as paid (mock payment) |
@@ -187,6 +188,10 @@ another user's order returns `404`.
 Placing an order checks the stock of every item first. If something is missing, the API
 returns `409` and nothing changes. Otherwise, in one transaction, the server calculates the total
 (discount prices included), reduces the stock and empties the cart. An empty cart returns `400`.
+
+The delivery address is one of the user's saved addresses. It is copied into the order, so changing
+or deleting the address later does not change old orders. An address that does not exist or belongs
+to another user returns `404`, and nothing changes.
 
 The payment is a mock: the request has no body, and the API never receives card data.
 It only changes the order status from `new` to `paid`. Paying for the same order twice returns `409`.
@@ -260,7 +265,7 @@ and removed after it, so your development database is never changed.
 Tests cover the product, auth, cart, order and address APIs: registration, login,
 profile editing, expired and invalid tokens, admin-only access to product changes (`401` / `403`),
 stock limits, cart totals, order placement (stock, discounts, "all or nothing"),
-saved order prices, mock payment and access to another user's cart, orders or addresses.
+saved order prices and delivery addresses, mock payment and access to another user's cart, orders or addresses.
 
 The same tests run automatically on GitHub Actions for every push to `main`
 and every pull request — see the badge at the top.
